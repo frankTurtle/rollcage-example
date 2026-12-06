@@ -63,7 +63,7 @@ jobs:
           ref: ${{ steps.record.outputs.base }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         with:
           command: apply
           record: ${{ runner.temp }}/factory/factory-record.json
@@ -79,23 +79,20 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         id: tests
         continue-on-error: true
         with:
           command: checks
-      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         id: secrets
         continue-on-error: true
         with:
           license: ${{ secrets.GITLEAKS_LICENSE }}
-      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         id: sbom
         continue-on-error: true
-      - name: SBOM for the receipt
-        continue-on-error: true
-        run: syft scan dir:. -o "cyclonedx-json=$RUNNER_TEMP/factory/sbom.cdx.json"
-      - uses: frankTurtle/rollcage/pieces/06-policy-gates@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/06-policy-gates@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         id: policy
         continue-on-error: true
       - name: Step results
@@ -112,7 +109,7 @@ jobs:
             {piece: "06", name: "policy gates", outcome: $p}
           ]' > "$RUNNER_TEMP/factory/results.json"
       # Piece 01's deterministic risk score decides the review route; failed checks fail the job.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         id: verdict
         continue-on-error: true
         with:
@@ -120,23 +117,27 @@ jobs:
           results: ${{ runner.temp }}/factory/results.json
           diff: ${{ runner.temp }}/factory/change.patch
           out: ${{ runner.temp }}/factory/verification.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         if: steps.verdict.outputs.passed == 'true'
         with:
           command: receipt
           record: ${{ runner.temp }}/factory/factory-record.json
           verification: ${{ runner.temp }}/factory/verification.json
-          sbom: ${{ runner.temp }}/factory/sbom.cdx.json
+          sbom: ${{ steps.sbom.outputs.sbom }} # the SBOM piece 05 scanned
           out: ${{ runner.temp }}/factory/predicate.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@3b7b3658cf1ad29f9c72cdcb8a140c58ef574deb # claude/project-thread-l5phmb
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
         if: always()
         with:
           command: summary
           record: ${{ runner.temp }}/factory/factory-record.json
           verification: ${{ runner.temp }}/factory/verification.json
-      - name: Keep the summary
+      - name: Keep the summary and the SBOM
         if: always()
-        run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/factory/summary.md" || true
+        env:
+          SBOM: ${{ steps.sbom.outputs.sbom }}
+        run: |
+          cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/factory/summary.md" || true
+          cp "$SBOM" "$RUNNER_TEMP/factory/sbom.cdx.json" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
