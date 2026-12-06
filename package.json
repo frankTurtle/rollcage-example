@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
+    "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "build": "tsc -p tsconfig.build.json",
     "check:all": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm coverage"
