@@ -63,7 +63,7 @@ jobs:
           ref: ${{ steps.record.outputs.base }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         with:
           command: apply
           record: ${{ runner.temp }}/factory/factory-record.json
@@ -79,20 +79,20 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         id: tests
         continue-on-error: true
         with:
           command: checks
-      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         id: secrets
         continue-on-error: true
         with:
           license: ${{ secrets.GITLEAKS_LICENSE }}
-      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         id: sbom
         continue-on-error: true
-      - uses: frankTurtle/rollcage/pieces/06-policy-gates@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/06-policy-gates@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         id: policy
         continue-on-error: true
       - name: Step results
@@ -109,7 +109,7 @@ jobs:
             {piece: "06", name: "policy gates", outcome: $p}
           ]' > "$RUNNER_TEMP/factory/results.json"
       # Piece 01's deterministic risk score decides the review route; failed checks fail the job.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         id: verdict
         continue-on-error: true
         with:
@@ -117,7 +117,7 @@ jobs:
           results: ${{ runner.temp }}/factory/results.json
           diff: ${{ runner.temp }}/factory/change.patch
           out: ${{ runner.temp }}/factory/verification.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         if: steps.verdict.outputs.passed == 'true'
         with:
           command: receipt
@@ -125,7 +125,7 @@ jobs:
           verification: ${{ runner.temp }}/factory/verification.json
           sbom: ${{ steps.sbom.outputs.sbom }} # the SBOM piece 05 scanned
           out: ${{ runner.temp }}/factory/predicate.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@cda83e1b576df0bd7c5964fb6594dba045680539 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
         if: always()
         with:
           command: summary
