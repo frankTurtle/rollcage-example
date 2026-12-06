@@ -42,7 +42,7 @@ jobs:
         run: |
           permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission || echo none)"
           echo "permission=$permission" >> "$GITHUB_OUTPUT"
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@5f7aebaf16ba9971bd5bf5a92c592ad04661fd7c # feature/15-software-factory
         id: decide
         env:
           FACTORY_ENABLED: ${{ vars.FACTORY_ENABLED }}
@@ -104,7 +104,14 @@ jobs:
       - name: Base commit
         id: base
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
+      # Install dependencies before the agent starts, so its run_checks tool can run the checks in
+      # factory.yaml. This step never sees the API key. Keep it in step with the verify workflow.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@5f7aebaf16ba9971bd5bf5a92c592ad04661fd7c # feature/15-software-factory
         id: start
         if: needs.intake.outputs.kind == 'start'
         env:
@@ -113,7 +120,7 @@ jobs:
           command: run
           base-sha: ${{ steps.base.outputs.sha }}
           out: ${{ runner.temp }}/out/factory-record.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@5f7aebaf16ba9971bd5bf5a92c592ad04661fd7c # feature/15-software-factory
         id: resume
         if: needs.intake.outputs.kind != 'start'
         env:
@@ -147,7 +154,7 @@ jobs:
           name: factory-record-${{ github.event.issue.number }}
           path: ${{ runner.temp }}/out
       # hashFiles() only sees the workspace, so test the download's outcome instead.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@1e22474cf386a4c19487eb6518215bc208263586 # feature/15-software-factory
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@5f7aebaf16ba9971bd5bf5a92c592ad04661fd7c # feature/15-software-factory
         if: steps.record.outcome == 'success'
         with:
           command: summary
