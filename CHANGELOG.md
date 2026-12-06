@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rollcage v0.7.0 pinned (commit e7ebd45), replacing v0.6.0 on all eight workflows, the golden path ref and the README.
 - Rollcage v0.6.0 pinned (commit 73151de). Pieces 02 and 04 now call Rollcage's actions instead of cloning it or inlining gitleaks.
 
 - Rollcage v0.4.0 pinned (commit e311c8e). Piece 07 CI failure triage added as a weekly read-only workflow.
