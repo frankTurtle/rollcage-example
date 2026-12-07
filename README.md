@@ -104,7 +104,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.7.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.8.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -112,13 +112,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. Most here are on `v0.7.0`. The software
-factory is pinned to a pre-release commit until the next release.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.8.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.7.0^{}'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.8.0^{}'
 ```
 
 ## Limits
