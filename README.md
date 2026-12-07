@@ -2,84 +2,138 @@
 
 [![ci](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml)
 
-A small working service with [Rollcage](https://github.com/frankTurtle/rollcage) wired in, so you can
-see what the library does on a real repo and copy it into yours.
+This is a small working app with [Rollcage](https://github.com/frankTurtle/rollcage) set up, so you
+can see what Rollcage does on a real repository and copy the parts you want into your own.
 
-Rollcage is a set of guardrails for AI-assisted delivery: PR risk scoring, rules for coding agents,
-secret scanning, vulnerability and policy checks, signed releases and DORA metrics. The pieces are
-independent. This repo wires the ones that run on a pull request, plus agent rules and metrics.
-
-Starting a brand new service instead? Rollcage's piece 12 scaffold generates a repo with pieces 01,
-04, 05, 06 and 10 already wired:
-`pnpm --filter @adl/golden-path-template scaffold <dir> --name <n> --owner <o>` in the Rollcage repo.
-
-Adding Rollcage to an existing repo? From its root, on a new branch, run `npx rollcage-init`
-(add `--dry-run` to preview). It writes workflows like the ones here, pinned to a commit SHA.
-See [rollcage-init on npm](https://www.npmjs.com/package/rollcage-init).
+Rollcage is a set of safety checks for code written with AI tools. On every pull request here, it
+scores how risky the change is, scans for leaked secrets and vulnerable dependencies, and checks the
+workflows against policy. It also keeps coding agents from doing dangerous things, and reports
+delivery metrics every week.
 
 ## See it work
 
-1. Fork this repo and enable Actions on the fork (forks start with workflows off).
-2. In your fork, change one line in `src/greeting.ts` and open a pull request against your fork's `main`.
-3. Watch the checks run and read the comment the risk gate posts.
+1. Fork this repository. Forks start with GitHub Actions turned off, so turn them on in your fork's
+   Actions tab.
+2. In your fork, change one line in `src/greeting.ts` and open a pull request against your fork's
+   `main` branch.
+3. Watch the checks run, and read the comment the risk gate posts on the pull request.
 
-## Use Rollcage in your own repo
+## Add Rollcage to your own repository
 
-Start with the first two rows: your build plus the PR risk gate in `observe` mode. Add the rest as you go.
-Copy the files, then edit what is marked.
-
-| Copy this                                                       | Piece                    | What you see on a PR                                                                                                                                                                   | Edit                                                                                                                            |
-| --------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`, `build-test.yml`                    | Your build               | `ci.yml` calls every other workflow                                                                                                                                                    | `build-test.yml`: your install, test and build commands                                                                         |
-| `.github/workflows/gate-pr-risk.yml`, `risk-gate.yml`           | 01 PR risk gate          | One comment with a risk level and what the PR still needs. Workflow, infrastructure and secrets-config changes score high.                                                             | `risk-gate.yml`: start in `observe`, move to `enforce`. All options: `pieces/01-pr-risk-gate/risk-gate.example.yml` in Rollcage |
-| `.github/workflows/secrets-scan.yml`, `.pre-commit-config.yaml` | 04 Secrets guard         | A failed check if a secret is in the PR's commits. Locally, a refused commit.                                                                                                          | Organizations need a `GITLEAKS_LICENSE` secret                                                                                  |
-| `.github/workflows/sbom-vuln.yml`                               | 05 SBOM and CVE triage   | A prioritized vulnerability list. Fails only for critical findings that are known-exploited or likely to be.                                                                           | `fail-on`, `epss-threshold`, a waivers file                                                                                     |
-| `.github/workflows/policy-gates.yml`                            | 06 Policy gates          | A failed check naming the violated control, for example an action not pinned to a SHA                                                                                                  | Terraform rules need a plan JSON; only workflow rules run here                                                                  |
-| `policy/`, `.claude/`, `.github/workflows/agent-policy.yml`     | 02 Agent policy          | A failed check if the policy file or guardrails are removed. Locally, coding agents are blocked from reading secrets, force-pushing, writing outside the repo and editing these files. | `policy/`: owner and review cycle. `.claude/agent-policy.yml`: `allowed_hosts`, keep `protected_paths`                          |
-| `.github/workflows/ci-triage.yml`                               | 07 CI failure triage     | A weekly report in the job summary classifying failed runs (regression, flaky, infrastructure, dependency)                                                                             | `days`: how far back to read                                                                                                    |
-| `.github/workflows/dora-weekly.yml`, `dora.yml`                 | 03 DORA metrics          | A weekly report of the five delivery metrics, once there are a few weeks of history                                                                                                    | `compare-at`: the date your team started using AI tools                                                                         |
-| `.github/workflows/provenance.yml`                              | 10 Provenance (optional) | Run by hand: builds a tarball, signs it and verifies it                                                                                                                                | Not run in this repo; see Limits                                                                                                |
-
-Also copy `.github/CODEOWNERS` (set your own team) and `docs/branch-protection.md`.
-
-### Call the actions directly
-
-Each piece is a reusable action, so a workflow can be one line. See the
-[action catalog](https://github.com/frankTurtle/rollcage/blob/main/docs/github-actions.md):
-
-```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.7.0
-```
-
-The workflows in this repo are thin wrappers that add checkout and permissions around those actions.
-
-### Pin a Rollcage version
-
-Every workflow calls `frankTurtle/rollcage` at a full commit SHA, with the tag in a comment. The ones here
-are `v0.7.0`. Copied workflows are already pinned, so there is nothing to change on day one. Policy gates
-reject any `uses:` that is not a full SHA. To upgrade, resolve a new tag and replace the SHA everywhere:
+The quickest way is the installer. You need [Node.js](https://nodejs.org) 24 or newer. In your
+repository, on a new branch, run:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.7.0^{}'
+npx rollcage-init
 ```
 
-### Settings
+It writes workflows like the ones in this repository and prints what is left for you to do. Add
+`--dry-run` to see what it would do without changing anything.
 
-- **Secrets:** none for a personal repo. No Anthropic key is needed: the risk gate uses its deterministic rules only.
-- **Branch protection:** after your first PR has run, make the checks required with `docs/branch-protection.md`. Otherwise a red check is only advice.
+Starting a brand new service instead? Rollcage's piece 12 creates a new repository with the checks
+already in place. Run this in a clone of Rollcage:
+`pnpm --filter @adl/golden-path-template scaffold <dir> --name <n> --owner <o>`.
+
+### Or copy files by hand
+
+Start with the first two rows, your build and the PR risk gate in `observe` mode, and add the rest
+as you go. Copy the files, then change what the last column says.
+
+| Copy this                                                                               | Piece                          | What you see on a pull request                                                                                                                                                                   | What to change                                                                                                                            |
+| --------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`, `build-test.yml`                                            | Your build                     | `ci.yml` runs every other check                                                                                                                                                                  | `build-test.yml`: your install, test and build commands                                                                                   |
+| `.github/workflows/gate-pr-risk.yml`, `risk-gate.yml`                                   | 01 PR risk gate                | One comment with a risk level and what the pull request still needs. Changes to workflows, infrastructure or secrets config score high.                                                          | `risk-gate.yml`: start in `observe`, then move to `enforce`. All options are in Rollcage's `pieces/01-pr-risk-gate/risk-gate.example.yml` |
+| `.github/workflows/secrets-scan.yml`, `.pre-commit-config.yaml`                         | 04 Secrets guard               | A failed check if a commit contains a secret. On your machine, the commit is refused.                                                                                                            | GitHub organizations need a `GITLEAKS_LICENSE` secret                                                                                     |
+| `.github/workflows/sbom-vuln.yml`                                                       | 05 SBOM and CVE triage         | A list of vulnerabilities, most urgent first. It fails only for critical ones that are being exploited or likely to be.                                                                          | `fail-on`, `epss-threshold`, a waivers file                                                                                               |
+| `.github/workflows/policy-gates.yml`                                                    | 06 Policy gates                | A failed check that names the broken rule, for example an action not pinned to a commit SHA                                                                                                      | Terraform rules need a plan file; only the workflow rules run here                                                                        |
+| `policy/`, `.claude/`, `.github/workflows/agent-policy.yml`                             | 02 Agent policy                | A failed check if the policy or its guardrails are removed. On your machine, Claude Code is blocked from reading secrets, force-pushing, writing outside the repository and editing these files. | `policy/`: owner and review dates. `.claude/agent-policy.yml`: `allowed_hosts` (keep `protected_paths`)                                   |
+| `.github/workflows/ci-triage.yml`                                                       | 07 CI failure triage           | A weekly report that sorts failed runs into regressions, flaky tests, infrastructure and dependency problems                                                                                     | `days`: how far back to look                                                                                                              |
+| `.github/workflows/dora-weekly.yml`, `dora.yml`                                         | 03 DORA metrics                | A weekly report of five delivery metrics, once there are a few weeks of history                                                                                                                  | `compare-at`: the date your team started using AI tools                                                                                   |
+| `.github/workflows/provenance.yml`                                                      | 10 Provenance (optional)       | Nothing on pull requests. Run it by hand to build, sign and verify a release file.                                                                                                               | Not run in this repository yet (see Limits)                                                                                               |
+| `.github/workflows/software-factory.yml`, `software-factory-verify.yml`, `factory.yaml` | 15 Software factory (optional) | Nothing on pull requests. It works from issues; see the next section.                                                                                                                            | `factory.yaml`: budgets, protected files and the test command                                                                             |
+
+Also copy `.github/CODEOWNERS` with your own team in it, and `docs/branch-protection.md`.
+
+## The software factory
+
+The software factory (piece 15) turns a GitHub issue into a draft pull request. Claude writes the
+change, separate checks verify it, and a person reviews and merges it. The factory can never merge
+anything itself.
+
+How it works here:
+
+1. Someone with write access adds the `factory:ready` label to an issue.
+2. Claude reads the code, makes the change and runs the tests, inside a job that has no write access
+   and can only reach an approved list of websites.
+3. If the change touches a protected file (such as `package.json`, `.github/` or `infra/`), the run
+   stops and asks. A maintainer adds `factory:approve` or `factory:decline` to the issue.
+4. A separate workflow re-runs the tests plus the secret, vulnerability and policy checks. If any
+   fail, it comments on the issue and stops.
+5. If everything passes, it opens a draft pull request with a signed record of the run.
+
+It has run live in this repository. For example,
+[issue #35](https://github.com/frankTurtle/rollcage-example/issues/35) became draft pull request
+[#36](https://github.com/frankTurtle/rollcage-example/pull/36), and
+[issue #37](https://github.com/frankTurtle/rollcage-example/issues/37) waited for a maintainer's
+approval before it changed `package.json`.
+
+To turn it on in your repository:
+
+1. Add your Claude API key as a secret: `gh secret set ANTHROPIC_API_KEY`.
+2. In Settings > Actions > General > Workflow permissions, allow GitHub Actions to create pull
+   requests.
+3. Create the labels: `factory:ready`, `factory:approve`, `factory:decline` and
+   `factory:codeowner-review`.
+4. Turn it on with `gh variable set FACTORY_ENABLED --body true`. Set it to anything else to stop
+   every run at once.
+
+The details are in the
+[piece 15 README](https://github.com/frankTurtle/rollcage/blob/develop/pieces/15-software-factory/README.md).
+
+## Settings
+
+- Secrets: the pull request checks need none for a personal repository. The risk gate runs without
+  an AI key and uses its fixed rules. Only the software factory needs `ANTHROPIC_API_KEY`.
+- Branch protection: after your first pull request has run, make the checks required by following
+  `docs/branch-protection.md`. Until then a red check is only advice.
+
+## Using the actions directly
+
+Each piece is also a reusable GitHub Action, so a workflow step can be one line. The
+[action catalog](https://github.com/frankTurtle/rollcage/blob/main/docs/github-actions.md) lists
+them all:
+
+```yaml
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.8.0
+```
+
+The workflows in this repository add checkout and permissions around those actions.
+
+## Keeping Rollcage up to date
+
+Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.8.0`.
+
+To upgrade, look up the commit for the new version and replace the SHA everywhere:
+
+```bash
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.8.0^{}'
+```
 
 ## Limits
 
-- The agent hooks cover Claude Code. Other tools are covered by the policy text only.
-- Model-written text is advisory everywhere. Pass or fail comes from deterministic rules.
-- `provenance.yml` has not been run in this repo. Signing writes a public Sigstore entry naming your repository.
-- Pieces 07, 08, 09, 11, 13 and 14 are not wired here. See the guide.
-- Compliance control mappings in the pieces are illustrative, not attestations.
+- The agent rules are enforced for Claude Code only. For other AI tools they are written policy.
+- Text written by the AI model is advice. Pass or fail always comes from fixed rules in code.
+- `provenance.yml` hasn't been run here. Signing writes a public Sigstore entry that names your
+  repository.
+- Pieces 08, 09, 11, 13 and 14 aren't set up in this repository.
+- The compliance mappings in Rollcage are examples, not compliance attestations.
 
 ## Run the sample app
 
-The app is a dependency-free orders service: `GET /healthz`, `GET /hello`, `POST /orders`, `GET /orders/:id`.
-`infra/main.tf` is an S3 bucket module for piece 06 to check once you add a Terraform plan step.
+The app is a small orders service with no runtime dependencies. It has `GET /healthz`, `GET /hello`,
+`POST /orders` and `GET /orders/:id`. `infra/main.tf` is an S3 bucket module that piece 06 can check
+once you add a Terraform plan step.
 
 ```bash
 pnpm install
@@ -89,5 +143,6 @@ pnpm build && node dist/main.js
 
 ## Where to go next
 
-- [Adopting Rollcage in a real project](https://github.com/frankTurtle/rollcage/blob/develop/docs/adopting.md): the order to turn pieces on, with a check at each step.
-- [Rollcage](https://github.com/frankTurtle/rollcage): each piece's README, demos and metrics.
+- [Adopting Rollcage in a real project](https://github.com/frankTurtle/rollcage/blob/develop/docs/adopting.md):
+  the order to turn pieces on, with a check at each step
+- [Rollcage](https://github.com/frankTurtle/rollcage): every piece's README and demo
