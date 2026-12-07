@@ -9,7 +9,7 @@ model:
   secret: ANTHROPIC_API_KEY # the only repository secret the run job receives
 budgets:
   maxSteps: 40
-  maxToolCalls: 2 # TEMPORARY: live test of the budget halt; restore to 120
+  maxToolCalls: 120
   maxTokens: 400000
   wallClockMinutes: 20
 sandbox:
