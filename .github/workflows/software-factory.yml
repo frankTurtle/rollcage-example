@@ -42,7 +42,7 @@ jobs:
         run: |
           permission="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission || echo none)"
           echo "permission=$permission" >> "$GITHUB_OUTPUT"
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: decide
         env:
           FACTORY_ENABLED: ${{ vars.FACTORY_ENABLED }}
@@ -111,7 +111,7 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: start
         if: needs.intake.outputs.kind == 'start'
         env:
@@ -120,7 +120,7 @@ jobs:
           command: run
           base-sha: ${{ steps.base.outputs.sha }}
           out: ${{ runner.temp }}/out/factory-record.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: resume
         if: needs.intake.outputs.kind != 'start'
         env:
@@ -154,7 +154,7 @@ jobs:
           name: factory-record-${{ github.event.issue.number }}
           path: ${{ runner.temp }}/out
       # hashFiles() only sees the workspace, so test the download's outcome instead.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         if: steps.record.outcome == 'success'
         with:
           command: summary

@@ -23,6 +23,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         with:
           days: ${{ inputs.days || '14' }}
