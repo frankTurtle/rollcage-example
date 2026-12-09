@@ -63,7 +63,7 @@ jobs:
           ref: ${{ steps.record.outputs.base }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         with:
           command: apply
           record: ${{ runner.temp }}/factory/factory-record.json
@@ -79,20 +79,20 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: tests
         continue-on-error: true
         with:
           command: checks
-      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: secrets
         continue-on-error: true
         with:
           license: ${{ secrets.GITLEAKS_LICENSE }}
-      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: sbom
         continue-on-error: true
-      - uses: frankTurtle/rollcage/pieces/06-policy-gates@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/06-policy-gates@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: policy
         continue-on-error: true
       - name: Step results
@@ -109,7 +109,7 @@ jobs:
             {piece: "06", name: "policy gates", outcome: $p}
           ]' > "$RUNNER_TEMP/factory/results.json"
       # Piece 01's deterministic risk score decides the review route; failed checks fail the job.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: verdict
         continue-on-error: true
         with:
@@ -117,7 +117,7 @@ jobs:
           results: ${{ runner.temp }}/factory/results.json
           diff: ${{ runner.temp }}/factory/change.patch
           out: ${{ runner.temp }}/factory/verification.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         if: steps.verdict.outputs.passed == 'true'
         with:
           command: receipt
@@ -125,7 +125,7 @@ jobs:
           verification: ${{ runner.temp }}/factory/verification.json
           sbom: ${{ steps.sbom.outputs.sbom }} # the SBOM piece 05 scanned
           out: ${{ runner.temp }}/factory/predicate.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@a2fda5e4f95ae9c02d2309db3fb37bcae11ff1c5 # v0.8.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         if: always()
         with:
           command: summary

@@ -97,6 +97,25 @@ The details are in the
 - Branch protection: after your first pull request has run, make the checks required by following
   `docs/branch-protection.md`. Until then a red check is only advice.
 
+## Agent audit trail
+
+The Claude Code hook logs every tool call it sees to `.claude/audit/agent.audit.jsonl`, which stays on
+your machine and out of git. That log is written by the same user the agent runs as, so on its own it
+can't prove every action was recorded. To put the record where you don't control it alone, export it
+with the change before you open a pull request:
+
+```bash
+node .claude/hooks/agent-policy-hook.mjs audit export   # new records into .agent-audit/
+git add .agent-audit
+```
+
+CI's `agent-policy` job checks that the trail has no edited, missing or unfinished records and that
+nothing already merged was changed. On `main` it signs the verified trail with Sigstore. To find tool
+calls the hook never saw, compare the log with Claude Code's own transcript:
+`node .claude/hooks/agent-policy-hook.mjs audit reconcile --transcript <session>.jsonl`.
+What this covers and what it doesn't:
+[tamper-evident audit trail](https://github.com/frankTurtle/rollcage/blob/main/pieces/02-agent-policy/README.md#tamper-evident-audit-trail).
+
 ## Using the actions directly
 
 Each piece is also a reusable GitHub Action, so a workflow step can be one line. The
@@ -104,7 +123,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.8.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.9.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -112,18 +131,19 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.8.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.9.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.8.0^{}'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.9.0'
 ```
 
 ## Limits
 
 - The agent rules are enforced for Claude Code only. For other AI tools they are written policy.
 - Text written by the AI model is advice. Pass or fail always comes from fixed rules in code.
+- No agent audit trail has been exported here yet, so the signing step hasn't run.
 - `provenance.yml` hasn't been run here. Signing writes a public Sigstore entry that names your
   repository.
 - Pieces 08, 09, 11, 13 and 14 aren't set up in this repository.
