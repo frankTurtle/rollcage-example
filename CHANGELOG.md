@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Rollcage v0.9.0 pinned (commit c9fcffb) on every workflow and the golden path ref. The piece 02 hook
+  bundle is rebuilt from v0.9.0 (always-protected core paths, inline-code and `git -c` checks).
+- The agent-policy workflow verifies the exported agent audit trail (`.agent-audit/`) on every run, checks
+  that merged history only grows, and signs the verified trail on `main`. See "Agent audit trail" in the README.
 - Rollcage v0.8.0 pinned (commit a2fda5e) on every workflow, including the software factory (piece 15) and its verify workflow, and the golden path ref.
 - Rollcage v0.7.0 pinned (commit e7ebd45), replacing v0.6.0 on all eight workflows, the golden path ref and the README.
 - Rollcage v0.6.0 pinned (commit 73151de). Pieces 02 and 04 now call Rollcage's actions instead of cloning it or inlining gitleaks.
