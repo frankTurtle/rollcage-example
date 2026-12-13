@@ -1,0 +1,22 @@
+# Rollcage on Azure DevOps: the same gates as .github/workflows/ci.yml, run by Azure Pipelines.
+# See https://github.com/frankTurtle/rollcage/blob/main/docs/azure-devops.md
+# On Azure Repos, add this pipeline as a build validation policy on main so it runs on pull
+# requests; the PR risk gate job runs on those builds only.
+trigger:
+  branches:
+    include: [main]
+
+resources:
+  repositories:
+    - repository: rollcage
+      type: github
+      name: frankTurtle/rollcage
+      endpoint: github # GitHub service connection in this Azure DevOps project
+      ref: refs/heads/feature/azure-devops
+
+jobs:
+  - template: azure/jobs/gates.yml@rollcage
+    parameters:
+      rollcageRef: feature/azure-devops # keep equal to the ref above
+      pool:
+        name: Default
