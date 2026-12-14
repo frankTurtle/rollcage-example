@@ -32,6 +32,8 @@ jobs:
       contents: read
       pull-requests: write
     uses: ./.github/workflows/gate-pr-risk.yml
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
   secrets:
     permissions:
