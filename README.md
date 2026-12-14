@@ -1,6 +1,7 @@
 # rollcage-example
 
 [![ci](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml)
+[![Azure Pipelines](https://dev.azure.com/frankturtle/rollcage/_apis/build/status/rollcage-example?branchName=develop&label=Azure%20Pipelines)](#on-azure-devops)
 
 This is a small working app with [Rollcage](https://github.com/frankTurtle/rollcage) set up, so you
 can see what Rollcage does on a real repository and copy the parts you want into your own.

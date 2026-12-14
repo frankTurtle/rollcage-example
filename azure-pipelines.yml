@@ -4,7 +4,7 @@
 # requests; the PR risk gate job runs on those builds only.
 trigger:
   branches:
-    include: [main]
+    include: [main, develop]
 
 resources:
   repositories:
