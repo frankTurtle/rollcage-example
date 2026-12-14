@@ -26,18 +26,34 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/09-postmortem-drafter@bffd47ad2bac2b692bf9d3a5ea10ae5b900c9e4f # feature/postmortem-live
+      - uses: frankTurtle/rollcage/pieces/09-postmortem-drafter@32f5b264239a621dea858ea7410221aa98d3812a # feature/postmortem-fixes
         with:
           bundle: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
           out: postmortem-out
           llm: live
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-      - name: Check that the live model wrote the draft
+      - name: Check that the live model wrote the draft from redacted input
+        env:
+          BUNDLE: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
         run: |
-          redactions=$(jq .total postmortem-out/redaction-report.json)
-          if grep -q '^> Draft written by a model from redacted input\.' postmortem-out/postmortem.md; then
-            echo "::notice title=Postmortem drafter::Draft written by the live model (source: model); $redactions values redacted before the call."
-          else
-            echo "::error title=Postmortem drafter::Not written by the model (source: fallback). $(grep -m1 '^> ' postmortem-out/postmortem.md)"
+          draft=postmortem-out/postmortem.md
+          report=postmortem-out/redaction-report.json
+          if ! grep -q '^> Draft written by a model from redacted input\.' "$draft"; then
+            echo "::error title=Postmortem drafter::Not written by the model (source: fallback). $(grep -m1 '^> ' "$draft")"
             exit 1
           fi
+          # Every chat and deploy author in the bundle must have been replaced with participant-N.
+          logins=$(jq -r '.[].user // empty' "$BUNDLE/chat.json" 2>/dev/null; jq -r '.[].deployer // empty' "$BUNDLE/deploys.json")
+          logins=$(sort -fu <<<"$logins" | sed '/^$/d')
+          leaked=$(while read -r login; do grep -qFw -- "$login" "$draft" && echo "$login"; done <<<"$logins" || true)
+          if [ -n "$leaked" ]; then
+            echo "::error title=Postmortem drafter::Author logins left in the draft: $(paste -sd, <<<"$leaked")"
+            exit 1
+          fi
+          values=$(jq .total "$report")
+          authors=$(jq .pseudonymizedAuthors "$report")
+          if [ "$authors" -ne "$(wc -l <<<"$logins")" ]; then
+            echo "::error title=Postmortem drafter::Expected $(wc -l <<<"$logins") authors replaced, report says $authors."
+            exit 1
+          fi
+          echo "::notice title=Postmortem drafter::Draft written by the live model (source: model). Redaction report: $values values removed, $authors author logins replaced with participant-N; none of the $authors logins appear in the draft."
