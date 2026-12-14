@@ -1,0 +1,43 @@
+# Piece 09: draft a blameless postmortem from an incident bundle. Read-only: it writes the draft to
+# the job summary and an artifact, and never opens an issue or pull request. Secrets and personal
+# data are removed before the model call. The last step fails the job unless the live model wrote
+# the draft.
+name: postmortem
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: Incident bundle directory.
+        default: incidents/2026-12-06-factory-39-api-500
+  pull_request:
+    paths:
+      - .github/workflows/postmortem.yml
+      - incidents/**
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: frankTurtle/rollcage/pieces/09-postmortem-drafter@f9673c15fab0f8936872146a6ea159731c4c6469 # feature/postmortem-live
+        with:
+          bundle: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
+          out: postmortem-out
+          llm: live
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Check that the live model wrote the draft
+        run: |
+          redactions=$(jq .total postmortem-out/redaction-report.json)
+          if grep -q '^> Draft written by a model from redacted input\.' postmortem-out/postmortem.md; then
+            echo "::notice title=Postmortem drafter::Draft written by the live model (source: model); $redactions values redacted before the call."
+          else
+            echo "::error title=Postmortem drafter::Not written by the model (source: fallback). $(grep -m1 '^> ' postmortem-out/postmortem.md)"
+            exit 1
+          fi
