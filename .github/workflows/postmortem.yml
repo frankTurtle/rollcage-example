@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/09-postmortem-drafter@f9673c15fab0f8936872146a6ea159731c4c6469 # feature/postmortem-live
+      - uses: frankTurtle/rollcage/pieces/09-postmortem-drafter@bffd47ad2bac2b692bf9d3a5ea10ae5b900c9e4f # feature/postmortem-live
         with:
           bundle: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
           out: postmortem-out
