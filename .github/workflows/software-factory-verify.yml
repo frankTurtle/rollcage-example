@@ -92,7 +92,7 @@ jobs:
       - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
         id: sbom
         continue-on-error: true
-      - uses: frankTurtle/rollcage/pieces/06-policy-gates@c9fcffbdc64791f089e9f49f7df6ea6a224d810f # v0.9.0
+      - uses: frankTurtle/rollcage/pieces/06-policy-gates@e8c03a4d89d0cb735c9786eea85512c26442488e # rollcage#62 (Bicep + Azure YAML support); repin at the next release
         id: policy
         continue-on-error: true
       - name: Step results
