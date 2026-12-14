@@ -18,3 +18,21 @@ jobs:
   - template: azure/jobs/gates.yml@rollcage
     parameters:
       rollcageRef: feature/azure-devops # keep equal to the ref above
+
+  - job: bicep
+    displayName: 'Bicep: build and lint'
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+      - checkout: self
+        fetchDepth: 1
+      - bash: |
+          set -euo pipefail
+          az bicep install
+          az bicep lint --file infra/azure/main.bicep --diagnostics-format sarif > "$(Build.ArtifactStagingDirectory)/bicep-lint.sarif"
+          az bicep build --file infra/azure/main.bicep --outdir "$(Build.ArtifactStagingDirectory)"
+          az bicep build-params --file infra/azure/main.bicepparam --outfile "$(Build.ArtifactStagingDirectory)/main.parameters.json"
+        displayName: Build and lint infra/azure/main.bicep
+      - publish: $(Build.ArtifactStagingDirectory)
+        artifact: arm-template
+        displayName: Publish the compiled ARM template

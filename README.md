@@ -54,6 +54,24 @@ as you go. Copy the files, then change what the last column says.
 
 Also copy `.github/CODEOWNERS` with your own team in it, and `docs/branch-protection.md`.
 
+## On Azure DevOps
+
+The same gates also run on Azure Pipelines from [`azure-pipelines.yml`](azure-pipelines.yml), using
+Rollcage's Azure templates
+([docs](https://github.com/frankTurtle/rollcage/blob/main/docs/azure-devops.md)). Each run shows up
+as an "Azure Pipelines" check on the commit or pull request here on GitHub.
+
+[`infra/azure/main.bicep`](infra/azure/main.bicep) is the Azure side of the app: private, HTTPS-only
+artifact storage with read access for the pipeline identity, and a Key Vault for the signing key,
+split into modules. On every run, piece 06 compiles it with `bicep build` and checks the ARM output
+against rules PG007 to PG009 (storage access and TLS, Key Vault purge protection and network
+access, no wildcard roles or Owner grants). A separate job lints it and publishes the compiled
+template. To deploy it:
+
+```bash
+az deployment group create -g <resource-group> -f infra/azure/main.bicep -p infra/azure/main.bicepparam
+```
+
 ## The software factory
 
 The software factory (piece 15) turns a GitHub issue into a draft pull request. Claude writes the
@@ -153,7 +171,8 @@ git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.9.0'
 
 The app is a small orders service with no runtime dependencies. It has `GET /healthz`, `GET /hello`,
 `POST /orders` and `GET /orders/:id`. `infra/main.tf` is an S3 bucket module that piece 06 can check
-once you add a Terraform plan step.
+once you add a Terraform plan step. `infra/azure/main.bicep` is the Azure equivalent, checked on
+every Azure Pipelines run.
 
 ```bash
 pnpm install
