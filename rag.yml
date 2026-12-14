@@ -1,0 +1,15 @@
+# Piece 11 (RAG onboarding): the files a new engineer reads first. Paths are relative to this file.
+# Citations print as README.md:12 or docs/branch-protection.md:14.
+sources:
+  - README.md
+  - SECURITY.md
+  - docs
+  - policy
+extensions: ['.md']
+chunk_lines: 8
+chunk_overlap: 2
+top_k: 4
+min_score: 0.15
+min_coverage: 0.6
+# Rebuilt when the sources change. Kept out of git.
+index_dir: .rag-index
