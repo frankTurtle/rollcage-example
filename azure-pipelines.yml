@@ -11,7 +11,7 @@ resources:
     - repository: rollcage
       type: github
       name: frankTurtle/rollcage
-      endpoint: github # GitHub service connection in this Azure DevOps project
+      endpoint: github.com_frankTurtle # GitHub service connection in this Azure DevOps project
       ref: refs/heads/feature/azure-devops
 
 jobs:
