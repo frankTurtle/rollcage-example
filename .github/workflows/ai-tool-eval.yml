@@ -1,0 +1,84 @@
+# Piece 14: a 30-day pilot readout for the AI tool this repository adopted, the Rollcage software
+# factory (piece 15). Piece 03 measures delivery before and after day 0 from this repository's own
+# GitHub history; piece 14 scores eval/scorecard.csv and checks the evidence links in eval/ live.
+# eval/README.md has the evidence for every score and the limits of the numbers.
+name: ai-tool-eval
+
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/ai-tool-eval.yml
+      - eval/**
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
+      issues: read
+      pull-requests: read
+    env:
+      # Day 0: the factory's first run here (issue #30) and its first pull request (#36) were both
+      # on 2026-12-06 (UTC). The before window is the 30 days before it, the after window 30 days
+      # from it, cut at today until day 30 has passed.
+      DAY0: '2026-12-06'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Pilot windows
+        id: window
+        run: |
+          since=$(date -u -d "$DAY0 - 30 days" +%F)
+          end=$(date -u -d "$DAY0 + 30 days" +%F)
+          today=$(date -u +%F)
+          until=$([[ "$today" < "$end" ]] && echo "$today" || echo "$end")
+          echo "since=$since" >> "$GITHUB_OUTPUT"
+          echo "until=$until" >> "$GITHUB_OUTPUT"
+      - uses: frankTurtle/rollcage/pieces/03-dora-metrics@c0879985f06703ad8d9b5b29d579208c5295f4d3 # feature/ai-tool-eval-live
+        id: dora
+        with:
+          config: eval/dora.yml
+          since: ${{ steps.window.outputs.since }}
+          until: ${{ steps.window.outputs.until }}
+          compare-at: ${{ env.DAY0 }}
+      - uses: frankTurtle/rollcage/pieces/14-ai-dev-tool-eval@c0879985f06703ad8d9b5b29d579208c5295f4d3 # feature/ai-tool-eval-live
+        id: score
+        with:
+          scorecard: eval/scorecard.csv
+          links-root: eval
+          links-live: 'true'
+      # Green only if piece 03 read real history on both sides of day 0 and piece 14 scored.
+      - name: Verify the readout
+        env:
+          DORA_JSON: ${{ steps.dora.outputs.report-dir }}/dora.json
+          SCORES_JSON: ${{ steps.score.outputs.scores }}
+        run: |
+          fail() { echo "::error title=ai-tool-eval::$1"; exit 1; }
+          [ -f "$DORA_JSON" ] || fail "piece 03 wrote no dora.json"
+          [ -f "$SCORES_JSON" ] || fail "piece 14 wrote no scores.json"
+          jq -e '.synthetic == false and .compareAt != null' "$DORA_JSON" > /dev/null \
+            || fail "the DORA report is synthetic or has no split"
+          jq -e '[.periods[].name] == ["before","after"] and (.comparison | length) == 5' "$DORA_JSON" > /dev/null \
+            || fail "the DORA report does not have both a before and an after window"
+          jq -e '.periods | all(.metrics.deploymentFrequency.n > 0)' "$DORA_JSON" > /dev/null \
+            || fail "a window has no deployments, so no real history was read"
+          jq -e '.results | length >= 2' "$SCORES_JSON" > /dev/null || fail "the scorecard ranked fewer than two tools"
+
+          ranking=$(jq -r '[.results[] | "\(.rank). \(.tool) \(.score * 100 | round / 100)\(if .blocked then " (blocked by " + (.blockedBy | join(", ")) + ")" else "" end)"] | join("; ")' "$SCORES_JSON")
+          numbers=$(jq -r '[.comparison[] | select(.key == "deploymentFrequency" or .key == "changeLeadTime" or .key == "changeFailRate")
+            | "\(.label): \(.before // "n/a") -> \(.after // "n/a") \(.unit) (n \(.nBefore) -> \(.nAfter), \(.verdict))"] | join("; ")' "$DORA_JSON")
+          echo "::notice title=AI tool eval (day 0 $DAY0)::Ranking: $ranking. Before -> after: $numbers."
+          # E1 and E2 are scored 1 ("too few samples to tell"). Say so if that stops being true.
+          if jq -e '[.comparison[] | select(.key == "deploymentFrequency" or .key == "changeLeadTime") | .verdict] | all(. != "insufficient")' "$DORA_JSON" > /dev/null; then
+            echo "::warning title=ai-tool-eval::Both windows now meet min_samples for throughput. Re-score E1 and E2 in eval/scorecard.csv from the numbers."
+          fi

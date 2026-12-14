@@ -51,6 +51,7 @@ as you go. Copy the files, then change what the last column says.
 | `.github/workflows/ci-triage.yml`                                                       | 07 CI failure triage           | A weekly report that sorts failed runs into regressions, flaky tests, infrastructure and dependency problems                                                                                     | `days`: how far back to look                                                                                                              |
 | `.github/workflows/rag-onboarding.yml`, `rag.yml`                                       | 11 RAG onboarding              | Answers to onboarding questions from this repository's docs, each with the `file:line` it quotes. Run it by hand with your own question.                                                         | `rag.yml`: the files to index                                                                                                             |
 | `.github/workflows/dora-weekly.yml`, `dora.yml`                                         | 03 DORA metrics                | A weekly report of five delivery metrics, once there are a few weeks of history                                                                                                                  | `compare-at`: the date your team started using AI tools                                                                                   |
+| `.github/workflows/ai-tool-eval.yml`, `eval/`                                           | 14 AI dev tool eval            | Nothing unless the pull request changes it. Monthly, a pilot readout for the software factory: delivery before and after day 0 (piece 03) and a scored, ranked scorecard                         | `DAY0` in the workflow, and the scores and evidence in `eval/`                                                                            |
 | `.github/workflows/provenance.yml`                                                      | 10 Provenance (optional)       | Nothing on pull requests. Run it by hand to build, sign and verify a release file.                                                                                                               | Not run in this repository yet (see Limits)                                                                                               |
 | `.github/workflows/software-factory.yml`, `software-factory-verify.yml`, `factory.yaml` | 15 Software factory (optional) | Nothing on pull requests. It works from issues; see the next section.                                                                                                                            | `factory.yaml`: budgets, protected files and the test command                                                                             |
 
@@ -166,7 +167,7 @@ git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.10.0'
 - No agent audit trail has been exported here yet, so the signing step hasn't run.
 - `provenance.yml` hasn't been run here. Signing writes a public Sigstore entry that names your
   repository.
-- Pieces 08, 09, 11, 13 and 14 aren't set up in this repository.
+- Pieces 08, 09, 11 and 13 aren't set up in this repository.
 - The compliance mappings in Rollcage are examples, not compliance attestations.
 
 ## Run the sample app

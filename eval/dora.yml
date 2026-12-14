@@ -1,0 +1,10 @@
+# Piece 03 config for the AI tool eval (eval/README.md). Not the repository's weekly dora.yml:
+# this repository has one GitHub release, so a successful `ci` run on a push to main stands in for
+# a deployment here.
+deployments:
+  source: workflow-runs
+  workflow: ci.yml
+  branch: main
+incident_label: incident
+hotfix_labels: [hotfix]
+min_samples: 5
