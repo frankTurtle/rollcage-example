@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@b81d52fb764327019edecded7856376f93adf854 # feature/ci-triage-live
+      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
         with:
           days: ${{ inputs.days || '14' }}
           llm: live
