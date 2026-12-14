@@ -23,6 +23,22 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The run job's allowlist: the trusted steps may reach the registry and GitHub; the check
+      # user may not, which is what step 1 tests.
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.anthropic.com:443
+            registry.npmjs.org:443
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443
+            productionresultssa*.blob.core.windows.net:443
+            nodejs.org:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -31,7 +47,7 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@5fa958786424a6ed7e7162a979a54778281c49ed # feature/factory-key-hardening
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@903f82ba05307e62a6b2585d24b1acaaa81e972b # feature/factory-key-hardening
         id: isolate
         with:
           command: isolate
@@ -43,16 +59,9 @@ jobs:
           echo "value=$canary" >> "$GITHUB_OUTPUT"
           umask 077
           printf '%s' "$canary" > "$RUNNER_TEMP/factory-model-key"
-      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: block
-          allowed-endpoints: >
-            api.anthropic.com:443
-            results-receiver.actions.githubusercontent.com:443
-            productionresultssa*.blob.core.windows.net:443
-
-      # 1. The run job's setup: key in a file, checks as the check user.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@5fa958786424a6ed7e7162a979a54778281c49ed # feature/factory-key-hardening
+      # 1. The run job's setup: key in a file, checks as the check user, which must not reach the
+      #    registry or GitHub although the job's allowlist has them.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@903f82ba05307e62a6b2585d24b1acaaa81e972b # feature/factory-key-hardening
         id: file
         env:
           ANTHROPIC_API_KEY_FILE: ${{ runner.temp }}/factory-model-key
@@ -63,23 +72,25 @@ jobs:
       - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-file.txt"
       # 2. Even with the key in the step environment, as the old workflow had it, the check user
       #    cannot see it.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@5fa958786424a6ed7e7162a979a54778281c49ed # feature/factory-key-hardening
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@903f82ba05307e62a6b2585d24b1acaaa81e972b # feature/factory-key-hardening
         env:
           ANTHROPIC_API_KEY: ${{ steps.canary.outputs.value }}
           FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
         with:
           command: sandbox-check
-      # 3. Negative control: the same, with checks as the runner user. The probe must find the canary.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@5fa958786424a6ed7e7162a979a54778281c49ed # feature/factory-key-hardening
+      # 3. Negative control: the same, with checks as the runner user. The probe must find the canary
+      #    and reach the registry, or steps 1 and 2 prove nothing.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@903f82ba05307e62a6b2585d24b1acaaa81e972b # feature/factory-key-hardening
         id: control
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ steps.canary.outputs.value }}
         with:
           command: sandbox-check
+          hosts: registry.npmjs.org
       - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-control.txt"
       # 4. The repository's own checks still pass as the check user, offline.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@5fa958786424a6ed7e7162a979a54778281c49ed # feature/factory-key-hardening
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@903f82ba05307e62a6b2585d24b1acaaa81e972b # feature/factory-key-hardening
         env:
           FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
         with:
@@ -90,9 +101,11 @@ jobs:
           CHECK_USER: ${{ steps.isolate.outputs.check-user }}
         run: |
           cat "$RUNNER_TEMP/proof-control.txt"
-          if [ "$CONTROL" != failure ] || ! grep -q 'the key is visible in /proc/' "$RUNNER_TEMP/proof-control.txt"; then
-            echo "::error title=factory sandbox::the negative control did not see the canary, so the probe proves nothing"
+          control="$RUNNER_TEMP/proof-control.txt"
+          if [ "$CONTROL" != failure ] || ! grep -q 'the key is visible in /proc/' "$control" \
+            || ! grep -q 'the check reached registry.npmjs.org' "$control"; then
+            echo "::error title=factory sandbox::the negative control did not see the canary and reach the registry, so the probe proves nothing"
             exit 1
           fi
           isolated="$(head -1 "$RUNNER_TEMP/proof-file.txt")"
-          echo "::notice title=factory sandbox::isolated as $CHECK_USER: $isolated. Control as runner: $(grep -c 'the key is visible' "$RUNNER_TEMP/proof-control.txt") environment(s) exposed the canary."
+          echo "::notice title=factory sandbox::isolated as $CHECK_USER: $isolated. Control as runner: $(grep -c 'the key is visible' "$control") environment(s) exposed the canary, registry reachable."
