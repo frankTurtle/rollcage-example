@@ -14,6 +14,10 @@ on:
         description: 'Override the config mode: enforce or observe. Empty uses the config value.'
         type: string
         default: ''
+    secrets:
+      ANTHROPIC_API_KEY:
+        description: Optional. Adds a model review to the deterministic score. Fork pull requests never receive it.
+        required: false
 
 permissions:
   contents: read
@@ -29,7 +33,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/01-pr-risk-gate@f4f345719159bc227548d6739c8282d6f9895083 # v0.10.0
+      - uses: frankTurtle/rollcage/pieces/01-pr-risk-gate@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
           config: ${{ inputs.config }}
           mode: ${{ inputs.mode }}

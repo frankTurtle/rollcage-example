@@ -1,0 +1,30 @@
+[
+  {
+    "at": "2026-12-06T23:37:39Z",
+    "service": "rollcage-example main",
+    "version": "b3fb478849fc (PR #34)",
+    "deployer": "frankTurtle",
+    "status": "merged"
+  },
+  {
+    "at": "2026-12-06T23:54:57Z",
+    "service": "rollcage software factory action (piece 15)",
+    "version": "ce07a114fffd: retry transient Claude API failures",
+    "deployer": "claude",
+    "status": "committed"
+  },
+  {
+    "at": "2026-12-06T23:56:33Z",
+    "service": "rollcage-example develop",
+    "version": "0017f9aa9cb2 (PR #41, pins pieces 15 and 05 to ce07a11)",
+    "deployer": "frankTurtle",
+    "status": "merged"
+  },
+  {
+    "at": "2026-12-06T23:58:16Z",
+    "service": "rollcage-example main",
+    "version": "61b39d67a929 (PR #42, develop to main)",
+    "deployer": "frankTurtle",
+    "status": "merged"
+  }
+]

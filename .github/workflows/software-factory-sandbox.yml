@@ -1,0 +1,111 @@
+# Piece 15: proves the software factory's agent-job sandbox on a real runner, without the model and
+# without the key. A random canary stands in for the model key. The steps up to the agent are the
+# same, in the same order, as the run job in software-factory.yml; then, instead of the agent,
+# `sandbox-check` runs a hostile probe as a check, through the same runner as the agent's run_checks.
+# It fails if the probe can see the canary in any process environment, read the key file, use sudo
+# or reach a blocked host. A negative control must see the canary when checks run as the runner user.
+name: software-factory-sandbox
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/software-factory.yml
+      - .github/workflows/software-factory-sandbox.yml
+      - factory.yaml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # The run job's allowlist: the trusted steps may reach the registry and GitHub; the check
+      # user may not, which is what step 1 tests.
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.anthropic.com:443
+            registry.npmjs.org:443
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443
+            productionresultssa*.blob.core.windows.net:443
+            nodejs.org:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        id: isolate
+        with:
+          command: isolate
+      # Where the run job writes the real key. The canary is not a secret.
+      - name: Canary to a private file
+        id: canary
+        run: |
+          canary="factory-canary-$(openssl rand -hex 16)"
+          echo "value=$canary" >> "$GITHUB_OUTPUT"
+          umask 077
+          printf '%s' "$canary" > "$RUNNER_TEMP/factory-model-key"
+      # 1. The run job's setup: key in a file, checks as the check user, which must not reach the
+      #    registry or GitHub although the job's allowlist has them.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        id: file
+        env:
+          ANTHROPIC_API_KEY_FILE: ${{ runner.temp }}/factory-model-key
+          FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
+        with:
+          command: sandbox-check
+          hosts: registry.npmjs.org,api.github.com,github.com
+      - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-file.txt"
+      # 2. Even with the key in the step environment, as the old workflow had it, the check user
+      #    cannot see it.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        env:
+          ANTHROPIC_API_KEY: ${{ steps.canary.outputs.value }}
+          FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
+        with:
+          command: sandbox-check
+      # 3. Negative control: the same, with checks as the runner user. The probe must find the canary
+      #    and reach the registry, or steps 1 and 2 prove nothing.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        id: control
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ steps.canary.outputs.value }}
+        with:
+          command: sandbox-check
+          hosts: registry.npmjs.org
+      - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-control.txt"
+      # 4. The repository's own checks still pass as the check user, offline.
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+        env:
+          FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
+        with:
+          command: checks
+      - name: Result
+        env:
+          CONTROL: ${{ steps.control.outcome }}
+          CHECK_USER: ${{ steps.isolate.outputs.check-user }}
+        run: |
+          cat "$RUNNER_TEMP/proof-control.txt"
+          control="$RUNNER_TEMP/proof-control.txt"
+          if [ "$CONTROL" != failure ] || ! grep -q 'the key is visible in /proc/' "$control" \
+            || ! grep -q 'the check reached registry.npmjs.org' "$control"; then
+            echo "::error title=factory sandbox::the negative control did not see the canary and reach the registry, so the probe proves nothing"
+            exit 1
+          fi
+          isolated="$(head -1 "$RUNNER_TEMP/proof-file.txt")"
+          echo "::notice title=factory sandbox::isolated as $CHECK_USER: $isolated. Control as runner: $(grep -c 'the key is visible' "$control") environment(s) exposed the canary, registry reachable."
