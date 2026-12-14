@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@bc98ab4bde629af21d7deb4777fcb6bc0fe9f796 # feature/rag-onboarding-live
+      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
         id: rag
         with:
           config: rag.yml
