@@ -1,0 +1,92 @@
+{
+  "events": [
+    {
+      "timestamp": "2026-12-06T23:51:54Z",
+      "message": "software-factory run 47718723528 (issue #39): job intake started"
+    },
+    {
+      "timestamp": "2026-12-06T23:52:05Z",
+      "message": "software-factory run 47718723528 (issue #39): job intake completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-06T23:52:08Z",
+      "message": "software-factory run 47718723528 (issue #39): job run started"
+    },
+    {
+      "timestamp": "2026-12-06T23:53:10Z",
+      "message": "software-factory run 47718723528 (issue #39): job run completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-06T23:53:13Z",
+      "message": "software-factory run 47718723528 (issue #39): job report started"
+    },
+    {
+      "timestamp": "2026-12-06T23:53:31Z",
+      "message": "software-factory run 47718723528 (issue #39): job report completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-06T23:56:49Z",
+      "message": "checks on 0017f9aa9cb2 (PR #41 merge): agent-policy / check success, secrets / gitleaks success"
+    },
+    {
+      "timestamp": "2026-12-06T23:56:51Z",
+      "message": "checks on 0017f9aa9cb2 (PR #41 merge): policy / policy success"
+    },
+    {
+      "timestamp": "2026-12-06T23:57:00Z",
+      "message": "checks on 0017f9aa9cb2 (PR #41 merge): build-test / build-test success"
+    },
+    {
+      "timestamp": "2026-12-06T23:57:01Z",
+      "message": "checks on 0017f9aa9cb2 (PR #41 merge): risk-gate / gate success"
+    },
+    {
+      "timestamp": "2026-12-06T23:58:06Z",
+      "message": "checks on 0017f9aa9cb2 (PR #41 merge): sbom / sbom success"
+    },
+    {
+      "timestamp": "2026-12-06T23:58:27Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job intake started"
+    },
+    {
+      "timestamp": "2026-12-06T23:58:37Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job intake completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-06T23:58:39Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job run started"
+    },
+    {
+      "timestamp": "2026-12-06T23:59:10Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job run completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-06T23:59:13Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job report started"
+    },
+    {
+      "timestamp": "2026-12-06T23:59:29Z",
+      "message": "software-factory-verify run 47719435967 (issue #39): job verify started"
+    },
+    {
+      "timestamp": "2026-12-06T23:59:30Z",
+      "message": "software-factory run 47719342033 (issue #39, second attempt): job report completed, conclusion success"
+    },
+    {
+      "timestamp": "2026-12-07T00:00:58Z",
+      "message": "software-factory-verify run 47719435967 (issue #39): job verify completed, conclusion success; annotations: failure at .github line 120 'Process completed with exit code 1.', failure at .github line 145 'Process completed with exit code 1.'"
+    },
+    {
+      "timestamp": "2026-12-07T00:00:58Z",
+      "message": "software-factory-verify run 47719435967 (issue #39): job publish skipped"
+    },
+    {
+      "timestamp": "2026-12-07T00:01:01Z",
+      "message": "software-factory-verify run 47719435967 (issue #39): job report-failure started"
+    },
+    {
+      "timestamp": "2026-12-07T00:01:09Z",
+      "message": "software-factory-verify run 47719435967 (issue #39): job report-failure completed, conclusion success"
+    }
+  ]
+}

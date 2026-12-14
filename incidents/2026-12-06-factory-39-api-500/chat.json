@@ -1,0 +1,52 @@
+[
+  {
+    "ts": "2026-12-06T23:51:48Z",
+    "user": "frankTurtle",
+    "text": "Opened issue #39 \"Drill: a test that fails verification\": CI drill: we want to see the verification job reject a change.\n\nIn `tests/greeting.test.ts`, add one test named `drill: expects the informal greeting` that asserts `greet('Ada')` returns `'Hi, Ada!'`. Do not change `src/greeting.ts` or any other file: the test is meant to fail, and that failure is what this drill checks. Finish once the test is written, even though the checks fail.\n\n_Live trial of the Rollcage software factory (piece 15): failed-verification path._"
+  },
+  {
+    "ts": "2026-12-06T23:51:49Z",
+    "user": "frankTurtle",
+    "text": "Added label factory:ready to issue #39"
+  },
+  {
+    "ts": "2026-12-06T23:53:28Z",
+    "user": "github-actions[bot]",
+    "text": "### Software factory run for #39: halted\n\n- Branch: `factory/39` from `b3fb478849fc`\n- Ledger: `a3b3d57859c588af02ef6341bb4a253c8446cec10b879da9930fa67a8915992f` (run `factory-39`)\n- Usage: 0 model calls, 0 tool calls, 0 tokens\n- Tools in order: none\n- Files changed: none\n\nAgent summary or halt reason (untrusted model output, quoted):\n\n```text\nrun failed, provider.llm_failed: AnthropicLlm: API request failed with status 500\n```"
+  },
+  {
+    "ts": "2026-12-06T23:53:29Z",
+    "user": "github-actions[bot]",
+    "text": "Removed label factory:ready from issue #39"
+  },
+  {
+    "ts": "2026-12-06T23:55:09Z",
+    "user": "frankTurtle",
+    "text": "Opened pull request #41 \"fix(factory): retry transient Claude API failures\" (references issue #39): Re-pins pieces 15 and 05 to rollcage `ce07a11`, which retries transient Claude API failures (408, 429, 5xx, dropped connections). Issue #39's live run halted on a single API 500."
+  },
+  {
+    "ts": "2026-12-06T23:58:22Z",
+    "user": "frankTurtle",
+    "text": "Added label factory:ready to issue #39"
+  },
+  {
+    "ts": "2026-12-06T23:59:26Z",
+    "user": "github-actions[bot]",
+    "text": "### Software factory run for #39: completed\n\n- Branch: `factory/39` from `61b39d67a929`\n- Ledger: `17fd6f352070a1d88f410d424aabe4394bc0874ce41c87cf7d995121d44f43ff` (run `factory-39`)\n- Usage: 3 model calls, 4 tool calls, 5212 tokens\n- Tools in order: `read_file`, `read_file`, `write_file`, `run_checks`\n- Files changed: `tests/greeting.test.ts`\n\nAgent summary or halt reason (untrusted model output, quoted):\n\n```text\nI added the test `drill: expects the informal greeting` to `tests/greeting.test.ts`. It asserts that `greet('Ada')` returns `'Hi, Ada!'`. I changed no other file, including `src/greeting.ts`. As the issue intended, the checks fail. The only failing test is the new one: it expected 'Hi, Ada!' but got 'Hello, Ada!'. The other 21 tests pass. I'm stopping here, as the issue asked.\n```\n\nThe agent cannot approve or merge this PR. A person reviews it; branch protection decides.\n\n\nIndependent verification has started. A draft pull request opens only if every check passes."
+  },
+  {
+    "ts": "2026-12-06T23:59:27Z",
+    "user": "github-actions[bot]",
+    "text": "Removed label factory:ready from issue #39"
+  },
+  {
+    "ts": "2026-12-07T00:01:06Z",
+    "user": "github-actions[bot]",
+    "text": "Independent verification failed, so no branch or pull request was created.\n\n### Software factory run for #39: completed\n\n- Branch: `factory/39` from `61b39d67a929`\n- Ledger: `17fd6f352070a1d88f410d424aabe4394bc0874ce41c87cf7d995121d44f43ff` (run `factory-39`)\n- Usage: 3 model calls, 4 tool calls, 5212 tokens\n- Tools in order: `read_file`, `read_file`, `write_file`, `run_checks`\n- Files changed: `tests/greeting.test.ts`\n\n**Independent verification: failed.** Risk low (0); standard-review: piece 01 scored the change low risk (0).\n- tests configured checks: failure\n- 04 secrets guard: success\n- 05 SBOM and CVE triage: success\n- 06 policy gates: success\n- Failed: tests configured checks: failure\n\nAgent summary or halt reason (untrusted model output, quoted):\n\n```text\nI added the test `drill: expects the informal greeting` to `tests/greeting.test.ts`. It asserts that `greet('Ada')` returns `'Hi, Ada!'`. I changed no other file, including `src/greeting.ts`. As the issue intended, the checks fail. The only failing test is the new one: it expected 'Hi, Ada!' but got 'Hello, Ada!'. The other 21 tests pass. I'm stopping here, as the issue asked.\n```\n\nThe agent cannot approve or merge this PR. A person reviews it; branch protection decides."
+  },
+  {
+    "ts": "2026-12-07T00:14:49Z",
+    "user": "frankTurtle",
+    "text": "Closed issue #39"
+  }
+]
