@@ -1,0 +1,56 @@
+# Piece 11: onboarding questions answered from this repository's docs (rag.yml), with verbatim
+# file:line citations. Read-only: it writes the answers to the job summary and an artifact. The
+# answers come from the live model; the last step fails unless every answer did and cites a real file.
+name: rag-onboarding
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: A question about this repository, answered from its docs.
+        required: true
+  pull_request:
+    paths:
+      - .github/workflows/rag-onboarding.yml
+      - rag.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@bc98ab4bde629af21d7deb4777fcb6bc0fe9f796 # feature/rag-onboarding-live
+        id: rag
+        with:
+          config: rag.yml
+          questions: |
+            ${{ inputs.question || 'How many approving reviews does a pull request need before merging?' }}
+            ${{ !inputs.question && 'How do I report a security vulnerability in this repository?' || '' }}
+            ${{ !inputs.question && 'Who is accountable for a change that an AI coding agent produces?' || '' }}
+          llm: live
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Check that the live model answered with real citations
+        env:
+          ANSWERS: ${{ steps.rag.outputs.answers }}
+        run: |
+          total=$(jq length "$ANSWERS")
+          cited=$(jq -r '[.[] | .citations[].path] | unique | join(", ")' "$ANSWERS")
+          echo "::notice title=RAG onboarding::$total questions; model answers: $(jq '[.[] | select(.source == "model")] | length' "$ANSWERS"); cited: ${cited:-none}"
+          bad=0
+          while IFS=$'\t' read -r source refused paths question; do
+            ok=1
+            [ "$source" = model ] && [ "$refused" = false ] || ok=0
+            real=0
+            for p in $paths; do [ -f "$p" ] && real=1; done
+            [ "$real" = 1 ] || ok=0
+            if [ "$ok" = 0 ]; then
+              echo "::error title=RAG onboarding::not a cited live answer (source $source, refused $refused, cites '${paths}'): $question"
+              bad=1
+            fi
+          done < <(jq -r '.[] | [.source, (.refused | tostring), ([.citations[].path] | join(" ")), .question] | @tsv' "$ANSWERS")
+          [ "$total" -gt 0 ] && [ "$bad" = 0 ]

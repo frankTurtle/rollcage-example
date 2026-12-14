@@ -12,3 +12,6 @@ coverage/
 .DS_Store
 *.log
 .claude/audit/
+
+# piece 11 index
+.rag-index/
