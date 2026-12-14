@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rollcage v0.10.0 pinned (commit f4f3457) on every workflow, the Azure Pipelines resource and the golden
+  path ref. Adds `azure-pipelines.yml` (the Rollcage gates on Azure Pipelines) and `infra/azure/` Bicep
+  templates checked by the piece 06 Azure rules.
 - Rollcage v0.9.0 pinned (commit c9fcffb) on every workflow and the golden path ref. The piece 02 hook
   bundle is rebuilt from v0.9.0 (always-protected core paths, inline-code and `git -c` checks).
 - The agent-policy workflow verifies the exported agent audit trail (`.agent-audit/`) on every run, checks

@@ -1,6 +1,7 @@
 # rollcage-example
 
 [![ci](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frankTurtle/rollcage-example/actions/workflows/ci.yml)
+[![Azure Pipelines](https://dev.azure.com/frankturtle/rollcage/_apis/build/status/rollcage-example?branchName=develop&label=Azure%20Pipelines)](#on-azure-devops)
 
 This is a small working app with [Rollcage](https://github.com/frankTurtle/rollcage) set up, so you
 can see what Rollcage does on a real repository and copy the parts you want into your own.
@@ -53,6 +54,24 @@ as you go. Copy the files, then change what the last column says.
 | `.github/workflows/software-factory.yml`, `software-factory-verify.yml`, `factory.yaml` | 15 Software factory (optional) | Nothing on pull requests. It works from issues; see the next section.                                                                                                                            | `factory.yaml`: budgets, protected files and the test command                                                                             |
 
 Also copy `.github/CODEOWNERS` with your own team in it, and `docs/branch-protection.md`.
+
+## On Azure DevOps
+
+The same gates also run on Azure Pipelines from [`azure-pipelines.yml`](azure-pipelines.yml), using
+Rollcage's Azure templates
+([docs](https://github.com/frankTurtle/rollcage/blob/main/docs/azure-devops.md)). Each run shows up
+as an "Azure Pipelines" check on the commit or pull request here on GitHub.
+
+[`infra/azure/main.bicep`](infra/azure/main.bicep) is the Azure side of the app: private, HTTPS-only
+artifact storage with read access for the pipeline identity, and a Key Vault for the signing key,
+split into modules. On every run, piece 06 compiles it with `bicep build` and checks the ARM output
+against rules PG007 to PG009 (storage access and TLS, Key Vault purge protection and network
+access, no wildcard roles or Owner grants). A separate job lints it and publishes the compiled
+template. To deploy it:
+
+```bash
+az deployment group create -g <resource-group> -f infra/azure/main.bicep -p infra/azure/main.bicepparam
+```
 
 ## The software factory
 
@@ -123,7 +142,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.9.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.10.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -131,12 +150,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.9.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.10.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.9.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.10.0'
 ```
 
 ## Limits
@@ -153,7 +172,8 @@ git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.9.0'
 
 The app is a small orders service with no runtime dependencies. It has `GET /healthz`, `GET /hello`,
 `POST /orders` and `GET /orders/:id`. `infra/main.tf` is an S3 bucket module that piece 06 can check
-once you add a Terraform plan step.
+once you add a Terraform plan step. `infra/azure/main.bicep` is the Azure equivalent, checked on
+every Azure Pipelines run.
 
 ```bash
 pnpm install
