@@ -1,7 +1,8 @@
 # Piece 14: a 30-day pilot readout for the AI tool this repository adopted, the Rollcage software
 # factory (piece 15). Piece 03 measures delivery before and after day 0 from this repository's own
-# GitHub history; piece 14 scores eval/scorecard.csv and checks the evidence links in eval/ live.
-# eval/README.md has the evidence for every score and the limits of the numbers.
+# GitHub history; piece 14 scores eval/scorecard.csv against the rubric's gates and fetches every
+# evidence link in eval/ live. eval/README.md has the evidence for every score and the limits of the
+# numbers.
 name: ai-tool-eval
 
 on:
@@ -57,7 +58,8 @@ jobs:
           scorecard: eval/scorecard.csv
           links-root: eval
           links-live: 'true'
-      # Green only if piece 03 read real history on both sides of day 0 and piece 14 scored.
+      # Green only if piece 03 read real history on both sides of day 0, piece 14 scored the factory,
+      # and every evidence link answered (the piece 14 step fails on a broken link).
       - name: Verify the readout
         env:
           DORA_JSON: ${{ steps.dora.outputs.report-dir }}/dora.json
@@ -72,12 +74,13 @@ jobs:
             || fail "the DORA report does not have both a before and an after window"
           jq -e '.periods | all(.metrics.deploymentFrequency.n > 0)' "$DORA_JSON" > /dev/null \
             || fail "a window has no deployments, so no real history was read"
-          jq -e '.results | length >= 2' "$SCORES_JSON" > /dev/null || fail "the scorecard ranked fewer than two tools"
+          jq -e 'any(.results[]; .tool == "Rollcage software factory")' "$SCORES_JSON" > /dev/null \
+            || fail "the scorecard did not score the software factory"
 
-          ranking=$(jq -r '[.results[] | "\(.rank). \(.tool) \(.score * 100 | round / 100)\(if .blocked then " (blocked by " + (.blockedBy | join(", ")) + ")" else "" end)"] | join("; ")' "$SCORES_JSON")
+          scores=$(jq -r '[.results[] | "\(.tool) \(.score * 100 | round / 100) (\(if .blocked then "blocked by " + (.blockedBy | join(", ")) else "passes the gates" end))"] | join("; ")' "$SCORES_JSON")
           numbers=$(jq -r '[.comparison[] | select(.key == "deploymentFrequency" or .key == "changeLeadTime" or .key == "changeFailRate")
             | "\(.label): \(.before // "n/a") -> \(.after // "n/a") \(.unit) (n \(.nBefore) -> \(.nAfter), \(.verdict))"] | join("; ")' "$DORA_JSON")
-          echo "::notice title=AI tool eval (day 0 $DAY0)::Ranking: $ranking. Before -> after: $numbers."
+          echo "::notice title=AI tool eval (day 0 $DAY0)::Score: $scores. Before -> after: $numbers."
           # E1 and E2 are scored 1 ("too few samples to tell"). Say so if that stops being true.
           if jq -e '[.comparison[] | select(.key == "deploymentFrequency" or .key == "changeLeadTime") | .verdict] | all(. != "insufficient")' "$DORA_JSON" > /dev/null; then
             echo "::warning title=ai-tool-eval::Both windows now meet min_samples for throughput. Re-score E1 and E2 in eval/scorecard.csv from the numbers."
