@@ -18,5 +18,3 @@ jobs:
   - template: azure/jobs/gates.yml@rollcage
     parameters:
       rollcageRef: feature/azure-devops # keep equal to the ref above
-      pool:
-        name: Default
