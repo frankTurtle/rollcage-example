@@ -1,0 +1,19 @@
+criterion_id,Rollcage software factory,No agent (baseline)
+A1,0,3
+A2,0,3
+A3,0,3
+A4,1,3
+A5,1,3
+B1,1,3
+B2,3,3
+B3,1,3
+B4,1,3
+C1,2,3
+C2,3,3
+C3,0,3
+D1,0,3
+D2,0,3
+D3,0,3
+E1,1,1
+E2,1,1
+E3,0,0
