@@ -23,7 +23,8 @@ Either add a second reviewer or lower the count and accept the weaker control.
 
 ## Required checks
 
-These jobs run from `.github/workflows/ci.yml`:
+These jobs run from `.github/workflows/ci.yml`, except `risk-gate`, which runs from
+`.github/workflows/pr-risk-gate.yml`:
 
 - `build-test`
 - `agent-policy`
