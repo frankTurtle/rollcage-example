@@ -1,6 +1,7 @@
 # Piece 07: weekly CI failure triage. Read-only: it classifies failed runs and writes a report to the
-# job summary and an artifact. It never opens a pull request or edits files. The summaries come from
-# the live model; the last step fails the job if the model wrote none of them.
+# job summary and an artifact. It never opens a pull request or edits files. Scheduled and pull
+# request runs write fixed summaries and make no model call. Run it by hand with live on for model
+# summaries; then the last step fails the job if the model wrote none of them.
 name: ci-triage
 
 on:
@@ -11,6 +12,10 @@ on:
       days:
         description: How many days of runs to read.
         default: '14'
+      live:
+        description: Call the model (a paid API call). Off uses the offline writer.
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/ci-triage.yml
@@ -30,9 +35,10 @@ jobs:
       - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
         with:
           days: ${{ inputs.days || '14' }}
-          llm: live
-          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          llm: ${{ inputs.live && 'live' || 'none' }}
+          anthropic-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
       - name: Check that the live model wrote the summaries
+        if: inputs.live
         run: |
           report="$RUNNER_TEMP/triage-out/triage.md"
           total=$(grep -c '^- Summary written by:' "$report" || true)

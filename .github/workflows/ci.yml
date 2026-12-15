@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # labeled: adding the model-review label re-runs the checks with the model review.
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -32,8 +34,10 @@ jobs:
       contents: read
       pull-requests: write
     uses: ./.github/workflows/gate-pr-risk.yml
+    # The model review is a paid API call, so it is opt-in: only pull requests with the
+    # model-review label get the key. Without it the gate uses its fixed rules.
     secrets:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ contains(github.event.pull_request.labels.*.name, 'model-review') && secrets.ANTHROPIC_API_KEY || '' }}
 
   secrets:
     permissions:

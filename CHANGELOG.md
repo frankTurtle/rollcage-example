@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every model call is opt-in. The PR risk gate's model review runs only on pull requests with the
+  `model-review` label. CI triage, postmortem and RAG onboarding run offline on schedules and pull
+  requests, and call the model only when run by hand with `live` on.
 - Rollcage v0.11.0 pinned (commit d9d4490) on every workflow, the Azure Pipelines resource and the golden
   path ref. The live workflows for pieces 07, 09, 11, 14 and 15 move off feature-branch commits onto the
   release.
