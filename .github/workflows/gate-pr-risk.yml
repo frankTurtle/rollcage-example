@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/01-pr-risk-gate@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+      - uses: frankTurtle/rollcage/pieces/01-pr-risk-gate@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
