@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@d9d449093b5610d83941d28e36479b0189c82c60 # v0.11.0
+      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
         id: rag
         with:
           config: rag.yml

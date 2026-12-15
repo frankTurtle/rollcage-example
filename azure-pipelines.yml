@@ -12,12 +12,12 @@ resources:
       type: github
       name: frankTurtle/rollcage
       endpoint: github.com_frankTurtle # GitHub service connection in this Azure DevOps project
-      ref: refs/tags/v0.11.0
+      ref: refs/tags/v0.12.0
 
 jobs:
   - template: azure/jobs/gates.yml@rollcage
     parameters:
-      rollcageRef: v0.11.0 # keep equal to the ref above
+      rollcageRef: v0.12.0 # keep equal to the ref above
 
   - job: bicep
     displayName: 'Bicep: build and lint'
