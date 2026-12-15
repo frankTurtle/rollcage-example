@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rollcage v0.12.0 pinned (commit 399182f) on every workflow, the Azure Pipelines resource and the golden
+  path ref.
 - Rollcage v0.11.0 pinned (commit d9d4490) on every workflow, the Azure Pipelines resource and the golden
   path ref. The live workflows for pieces 07, 09, 11, 14 and 15 move off feature-branch commits onto the
   release.
