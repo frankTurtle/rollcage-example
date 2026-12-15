@@ -1,0 +1,24 @@
+# Piece 01 caller, in its own workflow so that adding or removing the model-review label re-runs
+# only the gate. The model review is a paid API call, so it is opt-in: only pull requests with the
+# model-review label get the key. Without it the gate uses its fixed rules.
+name: pr-risk-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-risk-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risk-gate:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/gate-pr-risk.yml
+    secrets:
+      ANTHROPIC_API_KEY: ${{ contains(github.event.pull_request.labels.*.name, 'model-review') && secrets.ANTHROPIC_API_KEY || '' }}

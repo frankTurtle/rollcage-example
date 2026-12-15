@@ -1,7 +1,8 @@
 # Piece 09: draft a blameless postmortem from an incident bundle. Read-only: it writes the draft to
 # the job summary and an artifact, and never opens an issue or pull request. Secrets and personal
-# data are removed before the model call. The last step fails the job unless the live model wrote
-# the draft.
+# data are removed before the model call. Pull request runs write the deterministic draft and make
+# no model call. Run it by hand with live on for a model draft; then the last step fails the job
+# unless the live model wrote it.
 name: postmortem
 
 on:
@@ -10,6 +11,10 @@ on:
       bundle:
         description: Incident bundle directory.
         default: incidents/2026-12-06-factory-39-api-500
+      live:
+        description: Call the model (a paid API call). Off uses the offline writer.
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/postmortem.yml
@@ -30,9 +35,10 @@ jobs:
         with:
           bundle: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
           out: postmortem-out
-          llm: live
-          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          llm: ${{ inputs.live && 'live' || 'none' }}
+          anthropic-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
       - name: Check that the live model wrote the draft from redacted input
+        if: inputs.live
         env:
           BUNDLE: ${{ inputs.bundle || 'incidents/2026-12-06-factory-39-api-500' }}
         run: |
