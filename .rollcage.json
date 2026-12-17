@@ -1,6 +1,6 @@
 {
-  "ref": "v0.14.0",
-  "sha": "dee181e6f146bd489211d2ddfc1d8982a0edd874",
+  "ref": "v0.15.0",
+  "sha": "fb39cf0cccf79520eddb6321ee1c151db752169a",
   "ci": "github",
   "pieces": ["01", "02", "03", "04", "05", "06", "07", "09", "10", "11", "12", "14", "15"],
   "agents": ["claude", "codex", "qwen"],
