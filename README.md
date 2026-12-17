@@ -143,6 +143,17 @@ node .claude/hooks/agent-policy-hook.mjs selftest --agent qwen
 To add an agent to your own repository, run `npx rollcage-init --agent claude,codex,qwen` (Gemini CLI
 is `gemini`).
 
+**Is the guard on?** Each agent's settings also run the hook at session start. Open a session in this
+repository and its first line reads like this:
+
+```text
+Rollcage guard loaded (v0.15.0, claude): policy .claude/agent-policy.yml sha256:ec0a113fe246; every tool call is checked and logged to .claude/audit/agent.audit.jsonl.
+```
+
+Agents load project hooks only when the session starts in this folder (Claude Code also needs the
+folder trusted), and they say nothing when no hooks loaded. If you don't see that line, the guard
+is not running. If the setup is broken, the line says `Rollcage guard NOT ready` and why.
+
 **Models.** The workflows here pass the key as `llm-api-key`, which is the Anthropic key by default.
 To use another provider, add `llm-provider: openai`, `llm-model` and `llm-base-url` to the step (for
 example Qwen on Alibaba Model Studio, or OpenAI), and store that provider's key in the secret. The
@@ -175,7 +186,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.14.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.15.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -183,17 +194,18 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.14.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.15.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.14.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.15.0'
 ```
 
 ## Limits
 
-- The agent rules are enforced for Claude Code only. For other AI tools they are written policy.
+- The agent rules are enforced for Claude Code, Codex CLI and Qwen Code. For other AI tools they are
+  written policy.
 - Text written by the AI model is advice. Pass or fail always comes from fixed rules in code.
 - No agent audit trail has been exported here yet, so the signing step hasn't run.
 - `provenance.yml` hasn't been run here. Signing writes a public Sigstore entry that names your
