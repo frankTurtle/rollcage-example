@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
+      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@dee181e6f146bd489211d2ddfc1d8982a0edd874 # v0.14.0
         id: rag
         with:
           config: rag.yml
@@ -38,7 +38,7 @@ jobs:
             ${{ !inputs.question && 'How do I report a security vulnerability in this repository?' || '' }}
             ${{ !inputs.question && 'Who is accountable for a change that an AI coding agent produces?' || '' }}
           llm: ${{ inputs.live && 'live' || 'none' }}
-          anthropic-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
+          llm-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
       - name: Check that the live model answered with real citations
         if: inputs.live
         env:
