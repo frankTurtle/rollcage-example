@@ -11,6 +11,10 @@ scores how risky the change is, scans for leaked secrets and vulnerable dependen
 workflows against policy. It also keeps coding agents from doing dangerous things, and reports
 delivery metrics every week.
 
+It isn't tied to one AI vendor. The agent hooks guard Claude Code, OpenAI Codex CLI and Qwen Code
+here, all with one policy, and the pieces that call a model can use Claude, OpenAI, Qwen, Gemini or
+a free local model through Ollama. See [Other agents and models](#other-agents-and-models).
+
 ## See it work
 
 1. Fork this repository. Forks start with GitHub Actions turned off, so turn them on in your fork's
@@ -42,15 +46,15 @@ as you go. Copy the files, then change what the last column says.
 
 | Copy this                                                                               | Piece                          | What you see on a pull request                                                                                                                                                                   | What to change                                                                                                                            |
 | --------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`, `build-test.yml`                                            | Your build                     | `ci.yml` runs every other check                                                                                                                                                                  | `build-test.yml`: your install, test and build commands                                                                                   |
-| `.github/workflows/gate-pr-risk.yml`, `risk-gate.yml`                                   | 01 PR risk gate                | One comment with a risk level and what the pull request still needs. Changes to workflows, infrastructure or secrets config score high.                                                          | `risk-gate.yml`: start in `observe`, then move to `enforce`. All options are in Rollcage's `pieces/01-pr-risk-gate/risk-gate.example.yml` |
+| `.github/workflows/ci.yml`, `build-test.yml`                                            | Your build                     | `ci.yml` runs the other checks, except the risk gate                                                                                                                                             | `build-test.yml`: your install, test and build commands                                                                                   |
+| `.github/workflows/pr-risk-gate.yml`, `gate-pr-risk.yml`, `risk-gate.yml`               | 01 PR risk gate                | One comment with a risk level and what the pull request still needs. Changes to workflows, infrastructure or secrets config score high.                                                          | `risk-gate.yml`: start in `observe`, then move to `enforce`. All options are in Rollcage's `pieces/01-pr-risk-gate/risk-gate.example.yml` |
 | `.github/workflows/secrets-scan.yml`, `.pre-commit-config.yaml`                         | 04 Secrets guard               | A failed check if a commit contains a secret. On your machine, the commit is refused.                                                                                                            | GitHub organizations need a `GITLEAKS_LICENSE` secret                                                                                     |
 | `.github/workflows/sbom-vuln.yml`                                                       | 05 SBOM and CVE triage         | A list of vulnerabilities, most urgent first. It fails only for critical ones that are being exploited or likely to be.                                                                          | `fail-on`, `epss-threshold`, a waivers file                                                                                               |
 | `.github/workflows/policy-gates.yml`                                                    | 06 Policy gates                | A failed check that names the broken rule, for example an action not pinned to a commit SHA                                                                                                      | Terraform rules need a plan file; only the workflow rules run here                                                                        |
 | `policy/`, `.claude/`, `.github/workflows/agent-policy.yml`                             | 02 Agent policy                | A failed check if the policy or its guardrails are removed. On your machine, Claude Code is blocked from reading secrets, force-pushing, writing outside the repository and editing these files. | `policy/`: owner and review dates. `.claude/agent-policy.yml`: `allowed_hosts` (keep `protected_paths`)                                   |
 | `.github/workflows/ci-triage.yml`                                                       | 07 CI failure triage           | A weekly report that sorts failed runs into regressions, flaky tests, infrastructure and dependency problems                                                                                     | `days`: how far back to look                                                                                                              |
-| `.github/workflows/postmortem.yml`, `incidents/`                                        | 09 Postmortem drafter          | A blameless postmortem draft, written by the live model from a redacted incident bundle. Nothing unless the pull request changes it; run it by hand for another bundle.                          | `incidents/<incident>/`: the bundle to draft from                                                                                         |
-| `.github/workflows/rag-onboarding.yml`, `rag.yml`                                       | 11 RAG onboarding              | Answers to onboarding questions from this repository's docs, each with the `file:line` it quotes. Run it by hand with your own question.                                                         | `rag.yml`: the files to index                                                                                                             |
+| `.github/workflows/postmortem.yml`, `incidents/`                                        | 09 Postmortem drafter          | A blameless postmortem draft from a redacted incident bundle. Nothing unless the pull request changes it; run it by hand for another bundle, with `live` on for a model draft.                   | `incidents/<incident>/`: the bundle to draft from                                                                                         |
+| `.github/workflows/rag-onboarding.yml`, `rag.yml`                                       | 11 RAG onboarding              | Answers to onboarding questions from this repository's docs, each with the `file:line` it quotes. Run it by hand with your own question, with `live` on for model answers.                       | `rag.yml`: the files to index                                                                                                             |
 | `.github/workflows/dora-weekly.yml`, `dora.yml`                                         | 03 DORA metrics                | A weekly report of five delivery metrics, once there are a few weeks of history                                                                                                                  | `compare-at`: the date your team started using AI tools                                                                                   |
 | `.github/workflows/ai-tool-eval.yml`, `eval/`                                           | 14 AI dev tool eval            | Nothing unless the pull request changes it. Monthly, a pilot readout for the software factory: delivery before and after day 0 (piece 03) and a scored, ranked scorecard                         | `DAY0` in the workflow, and the scores and evidence in `eval/`                                                                            |
 | `.github/workflows/provenance.yml`                                                      | 10 Provenance (optional)       | Nothing on pull requests. Run it by hand to build, sign and verify a release file.                                                                                                               | Not run in this repository yet (see Limits)                                                                                               |
@@ -116,8 +120,34 @@ The details are in the
 
 - Secrets: the pull request checks need none for a personal repository. The risk gate runs without
   an AI key and uses its fixed rules. Only the software factory needs `ANTHROPIC_API_KEY`.
+- Model calls cost money, so every one here is opt-in. The risk gate adds a model review only to
+  pull requests with the `model-review` label. Triage, postmortem and onboarding make a model call
+  only when you run them by hand with `live` on; scheduled and pull request runs stay offline. The
+  software factory runs only when someone adds `factory:ready` and `FACTORY_ENABLED` is `true`.
 - Branch protection: after your first pull request has run, make the checks required by following
   `docs/branch-protection.md`. Until then a red check is only advice.
+
+## Other agents and models
+
+**Agents.** `.rollcage.json` lists the agents piece 02 guards: `claude`, `codex` and `qwen`. Each
+has its own hook settings file (`.claude/settings.json`, `.codex/hooks.json`, `.qwen/settings.json`),
+and all three call the same hook with the same `.claude/agent-policy.yml`. Codex and Qwen Code run
+project hooks only after you approve them once in an interactive session (`/hooks` in Codex). Then
+check each one:
+
+```bash
+node .claude/hooks/agent-policy-hook.mjs selftest --agent codex
+node .claude/hooks/agent-policy-hook.mjs selftest --agent qwen
+```
+
+To add an agent to your own repository, run `npx rollcage-init --agent claude,codex,qwen` (Gemini CLI
+is `gemini`).
+
+**Models.** The workflows here pass the key as `llm-api-key`, which is the Anthropic key by default.
+To use another provider, add `llm-provider: openai`, `llm-model` and `llm-base-url` to the step (for
+example Qwen on Alibaba Model Studio, or OpenAI), and store that provider's key in the secret. The
+[models guide](https://github.com/frankTurtle/rollcage/blob/main/docs/models.md) lists the settings
+for each provider, including a free local model through Ollama.
 
 ## Agent audit trail
 
@@ -145,7 +175,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.12.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.14.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -153,12 +183,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.12.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.14.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.12.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.14.0'
 ```
 
 ## Limits

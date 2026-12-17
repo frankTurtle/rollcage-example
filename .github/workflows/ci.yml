@@ -26,15 +26,6 @@ jobs:
       attestations: write
     uses: ./.github/workflows/agent-policy.yml
 
-  risk-gate:
-    if: github.event_name == 'pull_request'
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: ./.github/workflows/gate-pr-risk.yml
-    secrets:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-
   secrets:
     permissions:
       contents: read

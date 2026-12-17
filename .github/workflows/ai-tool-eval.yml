@@ -45,14 +45,14 @@ jobs:
           until=$([[ "$today" < "$end" ]] && echo "$today" || echo "$end")
           echo "since=$since" >> "$GITHUB_OUTPUT"
           echo "until=$until" >> "$GITHUB_OUTPUT"
-      - uses: frankTurtle/rollcage/pieces/03-dora-metrics@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
+      - uses: frankTurtle/rollcage/pieces/03-dora-metrics@dee181e6f146bd489211d2ddfc1d8982a0edd874 # v0.14.0
         id: dora
         with:
           config: eval/dora.yml
           since: ${{ steps.window.outputs.since }}
           until: ${{ steps.window.outputs.until }}
           compare-at: ${{ env.DAY0 }}
-      - uses: frankTurtle/rollcage/pieces/14-ai-dev-tool-eval@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
+      - uses: frankTurtle/rollcage/pieces/14-ai-dev-tool-eval@dee181e6f146bd489211d2ddfc1d8982a0edd874 # v0.14.0
         id: score
         with:
           scorecard: eval/scorecard.csv

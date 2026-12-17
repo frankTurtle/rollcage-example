@@ -1,6 +1,7 @@
 # Piece 11: onboarding questions answered from this repository's docs (rag.yml), with verbatim
-# file:line citations. Read-only: it writes the answers to the job summary and an artifact. The
-# answers come from the live model; the last step fails unless every answer did and cites a real file.
+# file:line citations. Read-only: it writes the answers to the job summary and an artifact. Pull
+# request runs answer offline (extractive) and make no model call. Run it by hand with live on for
+# model answers; then the last step fails unless every answer came from the model and cites a real file.
 name: rag-onboarding
 
 on:
@@ -9,6 +10,10 @@ on:
       question:
         description: A question about this repository, answered from its docs.
         required: true
+      live:
+        description: Call the model (a paid API call). Off uses the offline writer.
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/rag-onboarding.yml
@@ -24,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
+      - uses: frankTurtle/rollcage/pieces/11-rag-onboarding@dee181e6f146bd489211d2ddfc1d8982a0edd874 # v0.14.0
         id: rag
         with:
           config: rag.yml
@@ -32,9 +37,10 @@ jobs:
             ${{ inputs.question || 'How many approving reviews does a pull request need before merging?' }}
             ${{ !inputs.question && 'How do I report a security vulnerability in this repository?' || '' }}
             ${{ !inputs.question && 'Who is accountable for a change that an AI coding agent produces?' || '' }}
-          llm: live
-          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          llm: ${{ inputs.live && 'live' || 'none' }}
+          llm-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
       - name: Check that the live model answered with real citations
+        if: inputs.live
         env:
           ANSWERS: ${{ steps.rag.outputs.answers }}
         run: |

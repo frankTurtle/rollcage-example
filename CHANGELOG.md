@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Rollcage v0.14.0 pinned (commit dee181e) on every workflow, the Azure Pipelines resource and the
+  golden path ref, and the piece 02 hook rebuilt from it.
+- Piece 02 now guards OpenAI Codex CLI (`.codex/hooks.json`) and Qwen Code (`.qwen/settings.json`)
+  as well as Claude Code, with one policy. `.rollcage.json` lists the agents.
+- The live triage, postmortem and onboarding workflows pass the key as `llm-api-key`, so switching
+  to another model provider is a step input, not a code change.
+
+- Every model call is opt-in. The PR risk gate's model review runs only on pull requests with the
+  `model-review` label. CI triage, postmortem and RAG onboarding run offline on schedules and pull
+  requests, and call the model only when run by hand with `live` on.
 - Rollcage v0.12.0 pinned (commit 399182f) on every workflow, the Azure Pipelines resource and the golden
   path ref.
 - Rollcage v0.11.0 pinned (commit d9d4490) on every workflow, the Azure Pipelines resource and the golden
