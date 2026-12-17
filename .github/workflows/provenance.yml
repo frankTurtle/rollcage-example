@@ -29,12 +29,12 @@ jobs:
       - run: pnpm build
       # The gate verifies one file, so ship the build as a tarball.
       - run: tar -czf rollcage-example.tgz dist package.json
-      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         with:
           artifact: rollcage-example.tgz
           mode: attest
       # What a deploy job would run: block unless this workflow signed this exact file.
-      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/10-provenance-signing@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         with:
           artifact: rollcage-example.tgz
           mode: verify

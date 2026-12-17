@@ -36,6 +36,9 @@ accountable for it as if they had written it. Agent output is a draft until a hu
 - Write outside the repository working tree (except `<ALLOWED SCRATCH DIRECTORIES>`).
 - Contact hosts that are not on the allowed list.
 - Turn off, edit or bypass these guardrails, the hooks that enforce them, or the audit log.
+- Skip git hooks: no `--no-verify`, `git commit -n`, `HUSKY=0`, `SKIP=` or other switch that stops
+  the pre-commit, commit-msg or pre-push checks. If a hook fails, fix what it reports or ask a
+  human.
 - Approve or merge its own work.
 
 ## 5. Data

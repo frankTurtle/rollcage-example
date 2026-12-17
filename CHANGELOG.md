@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rollcage v0.16.0 pinned (commit 8ebc8f6) everywhere, and the piece 02 hook rebuilt from it. The
+  hook now refuses `git commit --no-verify`, `git commit -n`, `--no-verify` on push and other
+  subcommands, and `HUSKY=0` / `SKIP=` style hook switches. The policy gains a "Skip git hooks" clause.
 - Rollcage v0.15.0 pinned (commit fb39cf0) everywhere, and the piece 02 hook rebuilt from it. The
   Claude Code, Codex and Qwen Code settings run it at session start, so each session opens with
   "Rollcage guard loaded" (or "NOT ready" and why).

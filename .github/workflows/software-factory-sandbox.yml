@@ -47,7 +47,7 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         id: isolate
         with:
           command: isolate
@@ -61,7 +61,7 @@ jobs:
           printf '%s' "$canary" > "$RUNNER_TEMP/factory-model-key"
       # 1. The run job's setup: key in a file, checks as the check user, which must not reach the
       #    registry or GitHub although the job's allowlist has them.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         id: file
         env:
           ANTHROPIC_API_KEY_FILE: ${{ runner.temp }}/factory-model-key
@@ -72,7 +72,7 @@ jobs:
       - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-file.txt"
       # 2. Even with the key in the step environment, as the old workflow had it, the check user
       #    cannot see it.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         env:
           ANTHROPIC_API_KEY: ${{ steps.canary.outputs.value }}
           FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
@@ -80,7 +80,7 @@ jobs:
           command: sandbox-check
       # 3. Negative control: the same, with checks as the runner user. The probe must find the canary
       #    and reach the registry, or steps 1 and 2 prove nothing.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         id: control
         continue-on-error: true
         env:
@@ -90,7 +90,7 @@ jobs:
           hosts: registry.npmjs.org
       - run: cp "$RUNNER_TEMP/software-factory-stdout.txt" "$RUNNER_TEMP/proof-control.txt"
       # 4. The repository's own checks still pass as the check user, offline.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         env:
           FACTORY_CHECK_USER: ${{ steps.isolate.outputs.check-user }}
         with:
