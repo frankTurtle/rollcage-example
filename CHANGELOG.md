@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rollcage v0.15.0 pinned (commit fb39cf0) everywhere, and the piece 02 hook rebuilt from it. The
+  Claude Code, Codex and Qwen Code settings run it at session start, so each session opens with
+  "Rollcage guard loaded" (or "NOT ready" and why).
 - Rollcage v0.14.0 pinned (commit dee181e) on every workflow, the Azure Pipelines resource and the
   golden path ref, and the piece 02 hook rebuilt from it.
 - Piece 02 now guards OpenAI Codex CLI (`.codex/hooks.json`) and Qwen Code (`.qwen/settings.json`)
