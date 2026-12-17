@@ -32,11 +32,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@399182fc920e6ed67a523a1d93a6af6bc7439de8 # v0.12.0
+      - uses: frankTurtle/rollcage/pieces/07-ci-failure-triage@dee181e6f146bd489211d2ddfc1d8982a0edd874 # v0.14.0
         with:
           days: ${{ inputs.days || '14' }}
           llm: ${{ inputs.live && 'live' || 'none' }}
-          anthropic-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
+          llm-api-key: ${{ inputs.live && secrets.ANTHROPIC_API_KEY || '' }}
       - name: Check that the live model wrote the summaries
         if: inputs.live
         run: |

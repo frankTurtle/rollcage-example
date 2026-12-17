@@ -11,6 +11,10 @@ scores how risky the change is, scans for leaked secrets and vulnerable dependen
 workflows against policy. It also keeps coding agents from doing dangerous things, and reports
 delivery metrics every week.
 
+It isn't tied to one AI vendor. The agent hooks guard Claude Code, OpenAI Codex CLI and Qwen Code
+here, all with one policy, and the pieces that call a model can use Claude, OpenAI, Qwen, Gemini or
+a free local model through Ollama. See [Other agents and models](#other-agents-and-models).
+
 ## See it work
 
 1. Fork this repository. Forks start with GitHub Actions turned off, so turn them on in your fork's
@@ -123,6 +127,28 @@ The details are in the
 - Branch protection: after your first pull request has run, make the checks required by following
   `docs/branch-protection.md`. Until then a red check is only advice.
 
+## Other agents and models
+
+**Agents.** `.rollcage.json` lists the agents piece 02 guards: `claude`, `codex` and `qwen`. Each
+has its own hook settings file (`.claude/settings.json`, `.codex/hooks.json`, `.qwen/settings.json`),
+and all three call the same hook with the same `.claude/agent-policy.yml`. Codex and Qwen Code run
+project hooks only after you approve them once in an interactive session (`/hooks` in Codex). Then
+check each one:
+
+```bash
+node .claude/hooks/agent-policy-hook.mjs selftest --agent codex
+node .claude/hooks/agent-policy-hook.mjs selftest --agent qwen
+```
+
+To add an agent to your own repository, run `npx rollcage-init --agent claude,codex,qwen` (Gemini CLI
+is `gemini`).
+
+**Models.** The workflows here pass the key as `llm-api-key`, which is the Anthropic key by default.
+To use another provider, add `llm-provider: openai`, `llm-model` and `llm-base-url` to the step (for
+example Qwen on Alibaba Model Studio, or OpenAI), and store that provider's key in the secret. The
+[models guide](https://github.com/frankTurtle/rollcage/blob/main/docs/models.md) lists the settings
+for each provider, including a free local model through Ollama.
+
 ## Agent audit trail
 
 The Claude Code hook logs every tool call it sees to `.claude/audit/agent.audit.jsonl`, which stays on
@@ -149,7 +175,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.12.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.14.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -157,12 +183,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.12.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.14.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.12.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.14.0'
 ```
 
 ## Limits
