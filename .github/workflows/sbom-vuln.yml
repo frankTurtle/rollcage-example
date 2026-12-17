@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@fb39cf0cccf79520eddb6321ee1c151db752169a # v0.15.0
+      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
         with:
           path: ${{ inputs.path }}
           fail-on: ${{ inputs.fail-on }}
