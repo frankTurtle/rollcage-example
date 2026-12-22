@@ -21,7 +21,8 @@ export function parseOrder(
 ): { ok: true; value: NewOrder } | { ok: false; error: string } {
   if (typeof input !== 'object' || input === null || Array.isArray(input))
     return { ok: false, error: 'body must be a JSON object' };
-  const { sku, quantity, cents } = input as Record<string, unknown>;
+  const { sku: rawSku, quantity, cents } = input as Record<string, unknown>;
+  const sku = typeof rawSku === 'string' ? rawSku.toUpperCase() : rawSku;
   if (typeof sku !== 'string' || !/^[A-Z0-9-]{3,32}$/.test(sku))
     return { ok: false, error: 'sku must be 3 to 32 of A-Z, 0-9, -' };
   if (!isInt(quantity, 1, 100))
