@@ -95,7 +95,18 @@ How it works here:
    stops and asks. A maintainer adds `factory:approve` or `factory:decline` to the issue.
 4. A separate workflow re-runs the tests plus the secret, vulnerability and policy checks. If any
    fail, it comments on the issue and stops.
-5. If everything passes, it opens a draft pull request with a signed record of the run.
+5. Green checks are not enough, so the same workflow also looks at how they went green:
+   - It scans for secrets a second time with every suppression switched off, so a
+     `gitleaks:allow` comment or an ignore entry hides nothing.
+   - The fix verifier (piece 16) reads the change. A new suppression comment fails it. A scanner
+     config change, a removed resource or a removed test sends the pull request to a code owner.
+   - It collects evidence that the change fixed something. A key the old code had must be gone, not
+     moved to another file or encoded. The change's tests are run against the old code, where they
+     should fail. If they pass there, or the change has no test, a code owner is asked to look.
+6. If everything passes, it opens a draft pull request with a signed record of the run.
+
+This shows the change did not cheat and gives a reviewer evidence to check. It does not prove the
+fix is correct, which is why a person still reviews every pull request.
 
 It has run live in this repository. For example,
 [issue #35](https://github.com/frankTurtle/rollcage-example/issues/35) became draft pull request
@@ -147,7 +158,7 @@ is `gemini`).
 repository and its first line reads like this:
 
 ```text
-Rollcage guard loaded (v0.16.0, claude): policy .claude/agent-policy.yml sha256:ec0a113fe246; every tool call is checked and logged to .claude/audit/agent.audit.jsonl.
+Rollcage guard loaded (v0.17.0, claude): policy .claude/agent-policy.yml sha256:ec0a113fe246; every tool call is checked and logged to .claude/audit/agent.audit.jsonl.
 ```
 
 Agents load project hooks only when the session starts in this folder (Claude Code also needs the
@@ -186,7 +197,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.16.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.17.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -194,12 +205,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.16.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.17.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.16.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.17.0'
 ```
 
 ## Limits
