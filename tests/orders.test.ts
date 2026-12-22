@@ -8,6 +8,17 @@ describe('parseOrder', () => {
   it('accepts a valid order', () => {
     expect(parseOrder(good)).toEqual({ ok: true, value: good });
   });
+  it('accepts a lowercase sku and stores it upper-cased', () => {
+    expect(parseOrder({ ...good, sku: 'abc-123' })).toEqual({
+      ok: true,
+      value: { ...good, sku: 'ABC-123' },
+    });
+  });
+  it('still rejects a lowercase sku with an invalid character', () => {
+    const result = parseOrder({ ...good, sku: 'abc_123' });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('sku');
+  });
   it.each([
     [{ ...good, sku: 'x' }, 'sku'],
     [{ ...good, quantity: 0 }, 'quantity'],
