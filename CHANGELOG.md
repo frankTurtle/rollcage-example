@@ -2,10 +2,9 @@
 
 ## Unreleased
 
-- The software factory's three workflows are pinned to the Rollcage branch that adds piece 16 (commit
-  8cc9651, Rollcage pull request 97) until it is released. Its verify workflow now also runs the
-  strict secrets rescan, the fix verifier and the fix evidence step. Everything else stays on
-  v0.16.0. `factory.yaml` lists the three new fixed protected paths in its comment.
+- Rollcage v0.17.0 pinned (commit 9adec31) everywhere, and the piece 02 hook rebuilt from it. The
+  software factory's verify workflow now runs the strict secrets rescan, the fix verifier (piece 16) and the fix evidence step from the release. The hook refuses `tsc --runExternalCode`, and
+  the policy gains that clause.
 - Rollcage v0.16.0 pinned (commit 8ebc8f6) everywhere, and the piece 02 hook rebuilt from it. The
   hook now refuses `git commit --no-verify`, `git commit -n`, `--no-verify` on push and other
   subcommands, and `HUSKY=0` / `SKIP=` style hook switches. The policy gains a "Skip git hooks" clause.

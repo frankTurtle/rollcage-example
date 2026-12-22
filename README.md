@@ -158,7 +158,7 @@ is `gemini`).
 repository and its first line reads like this:
 
 ```text
-Rollcage guard loaded (v0.16.0, claude): policy .claude/agent-policy.yml sha256:ec0a113fe246; every tool call is checked and logged to .claude/audit/agent.audit.jsonl.
+Rollcage guard loaded (v0.17.0, claude): policy .claude/agent-policy.yml sha256:ec0a113fe246; every tool call is checked and logged to .claude/audit/agent.audit.jsonl.
 ```
 
 Agents load project hooks only when the session starts in this folder (Claude Code also needs the
@@ -197,7 +197,7 @@ Each piece is also a reusable GitHub Action, so a workflow step can be one line.
 them all:
 
 ```yaml
-- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.16.0
+- uses: frankTurtle/rollcage/pieces/02-agent-policy@<sha> # v0.17.0
 ```
 
 The workflows in this repository add checkout and permissions around those actions.
@@ -205,12 +205,12 @@ The workflows in this repository add checkout and permissions around those actio
 ## Keeping Rollcage up to date
 
 Every workflow calls Rollcage at a full commit SHA, with the version in a comment, because the
-policy check rejects anything that isn't pinned that way. All of them here are on `v0.16.0`.
+policy check rejects anything that isn't pinned that way. All of them here are on `v0.17.0`.
 
 To upgrade, look up the commit for the new version and replace the SHA everywhere:
 
 ```bash
-git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.16.0'
+git ls-remote https://github.com/frankTurtle/rollcage 'refs/tags/v0.17.0'
 ```
 
 ## Limits

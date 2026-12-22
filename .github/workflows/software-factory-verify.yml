@@ -70,7 +70,7 @@ jobs:
           ref: ${{ steps.record.outputs.base }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         with:
           command: apply
           record: ${{ runner.temp }}/factory/factory-record.json
@@ -86,12 +86,12 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: tests
         continue-on-error: true
         with:
           command: checks
-      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/04-secrets-guard@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: secrets
         continue-on-error: true
         with:
@@ -100,22 +100,22 @@ jobs:
       # .gitleaksignore not read, and the base commit's config, not the one the change brings.
       # It finds a secret the scan above was told to skip, including through a suppression that
       # was already in the repository.
-      - uses: frankTurtle/rollcage/pieces/04-secrets-guard/strict@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/04-secrets-guard/strict@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: strict
         continue-on-error: true
         with:
           base: ${{ steps.record.outputs.base }}
-      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/05-sbom-vuln-triage@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: sbom
         continue-on-error: true
-      - uses: frankTurtle/rollcage/pieces/06-policy-gates@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/06-policy-gates@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: policy
         continue-on-error: true
       # Evidence that the change fixed something, for piece 16 to judge. Secrets: the base tree and
       # the changed tree are scanned with suppressions off and compared, so a key that was moved or
       # encoded is found. Tests: the change's test files are run on the base commit's code; they
       # should fail there. The checkout is put back afterwards. Runs last among the checks.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: evidence
         continue-on-error: true
         with:
@@ -139,7 +139,7 @@ jobs:
           ]' > "$RUNNER_TEMP/factory/results.json"
       # Failed checks fail the job, and so does a piece 16 reject. Piece 01's deterministic risk score
       # and piece 16's needs-human decide the review route.
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         id: verdict
         continue-on-error: true
         with:
@@ -148,7 +148,7 @@ jobs:
           diff: ${{ runner.temp }}/factory/change.patch
           evidence: ${{ runner.temp }}/factory/evidence.json
           out: ${{ runner.temp }}/factory/verification.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         if: steps.verdict.outputs.passed == 'true'
         with:
           command: receipt
@@ -156,7 +156,7 @@ jobs:
           verification: ${{ runner.temp }}/factory/verification.json
           sbom: ${{ steps.sbom.outputs.sbom }} # the SBOM piece 05 scanned
           out: ${{ runner.temp }}/factory/predicate.json
-      - uses: frankTurtle/rollcage/pieces/15-software-factory@8cc9651d64215f2a4e85bb008f964bad7c860d21 # feature/16-fix-verifier (rollcage PR 97); re-pin to the release tag
+      - uses: frankTurtle/rollcage/pieces/15-software-factory@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         if: always()
         with:
           command: summary

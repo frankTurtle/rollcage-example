@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - id: policy
-        uses: frankTurtle/rollcage/pieces/02-agent-policy@8ebc8f61436e95076b735c95bff3b913e7520212 # v0.16.0
+        uses: frankTurtle/rollcage/pieces/02-agent-policy@9adec31ef2b36c896f6c69b9202559a11cb1ee69 # v0.17.0
         with:
           audit-base: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Sign the verified agent audit trail
